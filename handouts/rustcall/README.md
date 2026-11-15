@@ -1,4 +1,4 @@
-# Rustcall: Rust structs and scalars called from Julia with RustCall.jl
+# RustCallExample: Rust structs and scalars called from Julia with RustCall.jl
 
 The `handouts/cffi` example, rebuilt on [RustCall.jl](https://github.com/atelierarith/RustCall.jl):
 the same Rust code and the same Julia API, but none of the plumbing. There is no
@@ -7,9 +7,9 @@ no build step to write:
 
 ```
 handouts/rustcall/
-├── Project.toml      # Julia package Rustcall (depends on RustCall)
+├── Project.toml      # Julia package RustCallExample (depends on RustCall)
 ├── src/
-│   └── Rustcall.jl   # rust"""...""" block + Julia-side sugar
+│   └── RustCallExample.jl   # rust"""...""" block + Julia-side sugar
 └── test/
     └── runtests.jl   # Pkg.test
 ```
@@ -18,7 +18,7 @@ Requires RustCall 0.10.1 or later (`Project.toml` pins it): a generic struct's
 borrowed sibling argument (`other: &Vec2<T>`) and its `Self`-returning method
 are what keep `.ptr` out of this handout.
 
-The Rust source lives *inside* `src/Rustcall.jl` as a `rust"""..."""` block.
+The Rust source lives *inside* `src/RustCallExample.jl` as a `rust"""..."""` block.
 RustCall parses it, generates the Julia bindings while the package precompiles,
 compiles the code to a shared library, caches it by source hash and opens it in
 the module's `__init__`:
@@ -36,8 +36,8 @@ directory, no `build.jl` and no `target/`.
 
 | | `cffi` | `rustcall` |
 | --- | --- | --- |
-| Rust source | `src/lib.rs` (a Cargo crate) | a `rust"""..."""` block in `src/Rustcall.jl` |
-| Julia source | `src/Cffi.jl` | `src/Rustcall.jl` |
+| Rust source | `src/lib.rs` (a Cargo crate) | a `rust"""..."""` block in `src/RustCallExample.jl` |
+| Julia source | `src/Cffi.jl` | `src/RustCallExample.jl` |
 | Calling path | `Libdl.dlopen` → `dlsym` → `ccall` | generated bindings, resolved by RustCall |
 | Build | `cargo build --release` on first `using` | RustCall's artifact cache on first `using` |
 | Public API | `add`, `mul`, `Vec2`, `components`, `norm`, `scale!`, `+` | identical |
@@ -198,12 +198,12 @@ julia --project=handouts/rustcall
 ```
 
 ```julia
-julia> using Rustcall
+julia> using RustCallExample
 
-julia> Rustcall.add(1, 2), Rustcall.mul(6, 7)
+julia> RustCallExample.add(1, 2), RustCallExample.mul(6, 7)
 (3, 42)
 
-julia> Rustcall.mul(1.5f0, 2.0f0)
+julia> RustCallExample.mul(1.5f0, 2.0f0)
 3.0f0
 
 julia> v = Vec2(3.0, 4.0)
@@ -219,7 +219,7 @@ julia> norm(w + w)
 10.0f0
 ```
 
-The first `using Rustcall` compiles the Rust block (via RustCall's
+The first `using RustCallExample` compiles the Rust block (via RustCall's
 `rustcall-extract` and `rustc`, using the toolchain from RustToolChain.jl —
 `PATH` first, Julia artifacts otherwise) and caches the library by source hash.
 Later sessions open the cached library and compile nothing until the Rust

@@ -2,7 +2,7 @@
 
 julia_version = "1.13.4"
 manifest_format = "2.1"
-project_hash = "909bd3bb58db0ac6a1b4b0401e550f752d0a9b68"
+project_hash = "48ef9a9b69a51018b187d7f4a4a978f707217b5f"
 
 [[deps.ArgTools]]
 uuid = "0dad84c5-d112-42e6-8d28-ef12dabb789f"
@@ -136,12 +136,6 @@ git-tree-sha1 = "cf60e7f04d89f66579b36bf6723663c98c7f64d4"
 registries = "General"
 uuid = "e9dc52e2-edb8-4742-9783-5e542d30dbb5"
 version = "0.1.12"
-
-[[deps.Rustcall]]
-deps = ["RustCall"]
-path = "."
-uuid = "0c99145f-4ca9-4088-9482-cfc143497ed0"
-version = "0.1.0"
 
 [[deps.SHA]]
 uuid = "ea8e919c-243c-51af-8825-aaa63cd721ce"

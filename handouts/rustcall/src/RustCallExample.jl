@@ -1,5 +1,5 @@
 """
-    Rustcall
+    RustCallExample
 
 The `handouts/cffi` example rebuilt on top of RustCall.jl: the same Rust code
 and the same public API, but no hand-written `dlopen`/`dlsym`/`ccall`/finalizer.
@@ -24,7 +24,7 @@ fed to the `f64` code.
 
 See the package `README.md` for a side-by-side comparison with `cffi`.
 """
-module Rustcall
+module RustCallExample
 
 using RustCall
 
