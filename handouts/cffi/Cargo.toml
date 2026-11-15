@@ -1,0 +1,17 @@
+[package]
+name = "cffi_add"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "cffi_add"
+# `rlib` is what lets the integration test in `test/` link against the crate;
+# `cdylib` is the shared library Julia loads.
+crate-type = ["cdylib", "rlib"]
+
+# Cargo's default integration-test directory is `tests/`, but Julia's is
+# `test/`. Point Cargo at the shared one so both languages keep their tests
+# together. Integration tests only see the public API, like a C caller.
+[[test]]
+name = "rust_api"
+path = "test/rust_api.rs"

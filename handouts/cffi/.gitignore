@@ -1,0 +1,48 @@
+# ---------------------------------------------------------------------------
+# Rust
+# ---------------------------------------------------------------------------
+# Cargo's build directory (holds the cdylib produced by `cargo build`).
+/target/
+
+# Backup files written by some editors/rustfmt integrations.
+**/*.rs.bk
+
+# Windows debug symbols and LLVM profiling data.
+*.pdb
+*.profraw
+*.profdata
+
+# Cargo.lock is committed on purpose: it pins the dependency graph of this
+# handout so the same crate is rebuilt everywhere.
+
+# ---------------------------------------------------------------------------
+# Julia
+# ---------------------------------------------------------------------------
+# Coverage and allocation-profile output.
+*.jl.cov
+*.jl.*.cov
+*.jl.mem
+*.mem
+lcov.info
+coverage/
+
+# Machine-local Pkg preferences (not part of the package).
+LocalPreferences.toml
+
+# Documenter.jl build output.
+docs/build/
+docs/site/
+
+# Workspace manifest used only for the test environment, if one appears.
+test/Manifest.toml
+
+# Manifest.toml at the package root is committed on purpose: it pins
+# julia_version and the stdlib versions for this handout.
+
+# ---------------------------------------------------------------------------
+# OS / editor
+# ---------------------------------------------------------------------------
+.DS_Store
+.idea/
+.vscode/
+*.swp

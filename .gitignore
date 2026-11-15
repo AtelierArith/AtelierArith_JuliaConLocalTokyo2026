@@ -1,6 +1,10 @@
+# Quarto: rendered site, project cache and local preview.
 _site
 .quarto
-
-/.quarto/
 preview
+
+# Notebook exports Quarto writes next to their `[source]`.
+**/*.quarto_ipynb
+
+# macOS
 .DS_Store
