@@ -81,6 +81,16 @@ ERROR: MethodError: no method matching mul(::Float32, ::Float64)
 tells Julia how to read the result. `RustCall.call_generic_function("mul", x, y)`
 does the same dynamically when the type is not known at compile time.
 
+**When the monomorphization happens.** The Julia method passes the arguments;
+RustCall reads `T` from their types, specializes `mul<T>` for it (extractor +
+`rustc`), and caches that instantiation — on the first call, per scalar type.
+This is the difference `handouts/rustcrate` cannot reproduce: `@rust_crate`
+binds concrete items only, so that handout writes `mul_i64` / `mul_f64` /
+`mul_f32` in Rust and calls `Bindings.mul_f64(x, y)`, a generated function that
+names a symbol the crate already exports. Adding a scalar type here is one
+Julia method; there it is a Rust function plus a Julia method, and nothing is
+compiled at call time.
+
 ## Passing structs: `#[derive(JuliaStruct)]`
 
 ```rust

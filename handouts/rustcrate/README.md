@@ -67,6 +67,14 @@ monomorphization on demand from RustCall; here it is written out:
 | `Vec2{Float32}(3, 4)` is one generic handle type | `Vec2{Float32}` wraps the `Vec2f` handle; `Vec2{T,H}` is the Julia layer |
 | unsupported `T` fails in the Rust `Scalar` bound | unsupported `T` fails in the Julia table |
 
+**When the monomorphization happens.** `Bindings.mul_f64` is an ordinary generated
+Julia function that calls a symbol this crate already exports: all three
+instantiations are built with the crate while the package precompiles, so a call
+compiles nothing and carries no `@rust` type annotation. In `handouts/rustcall`
+the same call is `@rust mul(x, y)::Float64`, which specializes `mul<T>` for the
+argument types on first use and caches the instantiation. Adding `Int32` here is
+a Rust function plus a Julia method; there it is the Julia method alone.
+
 So `src/RustCrateExample.jl` adds a thin Julia layer over the generated
 handles:
 
