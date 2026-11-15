@@ -4,8 +4,7 @@
 The `handouts/cffi` material bound through RustCall.jl's **`@rust_crate`**
 macro, which reads a Rust crate that lives next to this package
 (`deps/vec2_crate`), builds it and defines the generated `Bindings` submodule
-while the package is precompiled. There is no `rust\"\"\"...\"\"\"` block and no
-`deps/build.jl`.
+while the package is precompiled.
 
 The crate is ordinary Rust with `#[julia]` on the items to expose:
 
@@ -18,13 +17,15 @@ pub struct Vec2d { pub x: f64, pub y: f64 }
 ```
 
 `@rust_crate` binds **concrete** items only — a `#[julia]` item that is generic
-over a type parameter is refused — so the monomorphization that
-`handouts/rustcall` gets on demand is written out by hand here:
+over a type parameter is refused — so `Vec2<f64>` and `Vec2<f32>` are the two
+structs `Vec2d` and `Vec2f`, and this module layers the public `Vec2{T}` over
+the two handles.
 
-* `mul<T>` stays a private generic Rust function; the crate exports
-  `mul_i64`, `mul_f64`, `mul_f32`.
-* `Vec2<f64>` and `Vec2<f32>` are the two structs `Vec2d` and `Vec2f`; this
-  module layers the public `Vec2{T}` over the two handles.
+The one generic item, `mul<T>`, is not bound from the crate. It lives in a
+`rust\"\"\"...\"\"\"` block below, where RustCall monomorphizes it on demand for
+the argument types of each call, exactly as in `handouts/rustcall`. The two
+front doors compose in one package: the crate for the concrete items, a block
+for the generic one.
 
 The public API is the one `handouts/cffi` and `handouts/rustcall` expose:
 `add`, `mul`, `Vec2`, `components`, `norm`, `scale!` and `+`.
@@ -44,7 +45,7 @@ using RustCall
 # functions rather than new methods of the generated ones.
 using .Bindings: Vec2d, Vec2f
 
-export add, mul, Vec2, components, norm, scale!
+export add, mul, sub, Vec2, components, norm, scale!
 
 # ---------------------------------------------------------------------------
 # Scalars: one method per concrete Rust function.
@@ -59,19 +60,64 @@ are widened to `Int64` before the call.
 add(x::Integer, y::Integer)::Int64 = Bindings.add(Int64(x), Int64(y))
 
 """
+    sub(x, y)
+
+Call the crate's `sub`: `x - y`, one exported function per scalar type
+(`sub_i64`, `sub_f64`, `sub_f32`).
+
+This is the concrete route taken as far as it goes: the crate has one
+`fn sub<T: Sub<Output = T>>`, but `#[julia]` cannot name `T`, so the crate
+writes the three instantiations by hand. Adding a scalar type here means a Rust
+function *and* a Julia method; `mul` below is the same generic function written
+once, monomorphized on demand.
+"""
+sub(x::Integer, y::Integer)::Int64 = Bindings.sub_i64(Int64(x), Int64(y))
+
+sub(x::Float64, y::Float64)::Float64 = Bindings.sub_f64(x, y)
+
+sub(x::Float32, y::Float32)::Float32 = Bindings.sub_f32(x, y)
+
+# ---------------------------------------------------------------------------
+# The on-demand generic: a `rust"""` block.
+#
+# `@rust_crate` cannot bind a generic item (a `#[julia]` item needs an `extern
+# "C"` entry point with concrete types); `sub` above is that route taken as far
+# as it goes. A block keeps `mul` to one Rust function: RustCall registers it as
+# generic, specializes it for the argument types of each call, and caches the
+# instantiation.
+# ---------------------------------------------------------------------------
+
+rust"""
+/// `x * y`, monomorphized on demand: the C ABI sees one symbol per scalar type
+/// that Julia actually calls.
+#[julia]
+pub fn mul<T: std::ops::Mul<Output = T>>(x: T, y: T) -> T {
+    x * y
+}
+"""
+
+"""
     mul(x, y)
 
-Call the crate's `mul`: `x * y`, one exported function per scalar type
-(`mul_i64`, `mul_f64`, `mul_f32`).
+Call the generic Rust `mul`: `x * y`.
+
+The first call for a scalar type specializes `mul<T>` for it (extractor +
+`rustc`), and the instantiation is cached; the Julia method itself only tells
+`@rust` how to read the result.
 
 Nothing is promoted, exactly as in the other two handouts: each method demands
 the same type for both arguments, so `mul(1.5f0, 2.0)` is a `MethodError`.
 """
-mul(x::Integer, y::Integer)::Int64 = Bindings.mul_i64(Int64(x), Int64(y))
+mul(x::Integer, y::Integer)::Int64 = @rust mul(Int64(x), Int64(y))::Int64
 
-mul(x::Float64, y::Float64)::Float64 = Bindings.mul_f64(x, y)
+mul(x::Float64, y::Float64)::Float64 = @rust mul(x, y)::Float64
 
-mul(x::Float32, y::Float32)::Float32 = Bindings.mul_f32(x, y)
+mul(x::Float32, y::Float32)::Float32 = @rust mul(x, y)::Float32
+
+# A type neither handout binds yet. For `mul` this one line is the whole change:
+# RustCall specializes `mul<i16>` on first call. `sub` would need `sub_i16` in
+# the crate first — see the test suite.
+mul(x::Int16, y::Int16)::Int16 = @rust mul(x, y)::Int16
 
 # ---------------------------------------------------------------------------
 # `Vec2{T}`: a thin Julia type over the crate's concrete handles.

@@ -1,23 +1,16 @@
 //! The Rust half of `handouts/rustcrate`.
 //!
-//! The same material as `handouts/cffi/src/lib.rs` and the `rust"""` block in
-//! `handouts/rustcall`, with one structural difference: `@rust_crate` binds
-//! **concrete** items only (a `#[julia]` item that is generic over a type
-//! parameter is refused — an `extern "C"` entry point needs concrete types),
-//! so the monomorphization the other two handouts leave to the compiler is
-//! written out here by hand.
+//! `@rust_crate` binds **concrete** items only: a `#[julia]` item that is
+//! generic over a type parameter is refused, because every bound item needs an
+//! `extern "C"` entry point with concrete arguments. Everything here is
+//! therefore concrete — `Vec2d` (`Vec2<f64>`) and `Vec2f` (`Vec2<f32>`) are two
+//! structs, and `handouts/rustcrate/src` layers a Julia `Vec2{T}` over the two
+//! handles.
 //!
-//! `mul` still exists once as a generic Rust function; only its instantiations
-//! are exported:
-//!
-//! ```text
-//! fn mul<T: Mul<Output = T>>(x: T, y: T) -> T      // private, generic
-//! #[julia] pub fn mul_i64 / mul_f64 / mul_f32      // the C ABI, one per type
-//! ```
-//!
-//! The vector type is concrete for the same reason: `Vec2d` (`Vec2<f64>`) and
-//! `Vec2f` (`Vec2<f32>`) are two structs, so `handouts/rustcrate/src` layers a
-//! Julia `Vec2{T}` over the two handles rather than parameterizing Rust.
+//! The one generic item, `mul<T>`, is not here: it lives in a `rust"""` block
+//! in `src/RustCrateExample.jl`, where RustCall monomorphizes it on demand.
+//! One package can carry both front doors — the crate for the items that are
+//! concrete, a block for the item that is not.
 
 use rustcall_julia_macros::julia;
 
@@ -31,29 +24,35 @@ pub fn add(x: i64, y: i64) -> i64 {
     x + y
 }
 
-/// Generic core: `x * y` for any `T` that knows how to multiply. Plain Rust,
-/// and not exported: `#[julia]` cannot name a type parameter.
-fn mul<T>(x: T, y: T) -> T
+// `mul<T>` is not here: `#[julia]` cannot name a type parameter, so the generic
+// function lives in the `rust"""` block in `src/RustCrateExample.jl`.
+
+/// Generic core of `sub`: `x - y`. Plain Rust, and not exported directly — the
+/// C boundary needs concretely typed entry points, so the monomorphizations
+/// below are written by hand.
+fn sub<T>(x: T, y: T) -> T
 where
-    T: std::ops::Mul<Output = T>,
+    T: std::ops::Sub<Output = T>,
 {
-    x * y
+    x - y
 }
 
-/// The monomorphizations the C boundary sees, one symbol per scalar type.
+/// `sub<T>` as `@rust_crate` can bind it: one `#[julia]` function per scalar
+/// type. Adding a type is a Rust function **and** a Julia method — the cost the
+/// `rust"""` block above avoids for `mul`.
 #[julia]
-pub fn mul_i64(x: i64, y: i64) -> i64 {
-    mul(x, y)
-}
-
-#[julia]
-pub fn mul_f64(x: f64, y: f64) -> f64 {
-    mul(x, y)
+pub fn sub_i64(x: i64, y: i64) -> i64 {
+    sub(x, y)
 }
 
 #[julia]
-pub fn mul_f32(x: f32, y: f32) -> f32 {
-    mul(x, y)
+pub fn sub_f64(x: f64, y: f64) -> f64 {
+    sub(x, y)
+}
+
+#[julia]
+pub fn sub_f32(x: f32, y: f32) -> f32 {
+    sub(x, y)
 }
 
 // ---------------------------------------------------------------------------
@@ -155,10 +154,10 @@ mod tests {
     }
 
     #[test]
-    fn mul_works_for_each_scalar() {
-        assert_eq!(mul_i64(6, 7), 42);
-        assert_eq!(mul_f64(1.5, 2.0), 3.0);
-        assert_eq!(mul_f32(1.5, 2.0), 3.0f32);
+    fn sub_works_for_each_scalar() {
+        assert_eq!(sub_i64(6, 7), -1);
+        assert_eq!(sub_f64(1.5, 2.0), -0.5);
+        assert_eq!(sub_f32(1.5, 2.0), -0.5f32);
     }
 
     #[test]
