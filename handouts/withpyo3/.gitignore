@@ -1,0 +1,29 @@
+# Julia ----------------------------------------------------------------------
+*.jl.cov
+*.jl.*.cov
+*.jl.mem
+*.mem
+lcov.info
+coverage/
+LocalPreferences.toml
+test/Manifest.toml
+
+# `Manifest.toml` at the package root is committed on purpose: it pins the
+# RustCall, PythonCall and stdlib versions for this handout.
+
+# Python ----------------------------------------------------------------------
+# PythonCall installs its interpreter here on first use; it is per machine.
+.CondaPkg/
+
+# Cargo ----------------------------------------------------------------------
+# The Python host builds into RustCall's cache, but a `cargo` run inside the
+# crate (`cargo test`, say) writes here.
+deps/vec2_pyo3/target/
+
+# `deps/vec2_pyo3/Cargo.lock` is committed on purpose: it pins pyo3.
+
+# OS / editor ----------------------------------------------------------------
+.DS_Store
+.idea/
+.vscode/
+*.swp

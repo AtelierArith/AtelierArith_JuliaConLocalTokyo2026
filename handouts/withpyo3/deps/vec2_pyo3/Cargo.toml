@@ -1,0 +1,23 @@
+# The Rust half of handouts/withpyo3.
+#
+# A crate written for **PyO3 only**: `#[pyfunction]`, `#[pyclass]`,
+# `#[pymethods]` and `#[pymodule]`, nothing else. It carries no RustCall
+# attribute, does not depend on `rustcall_julia_macros`, and puts no `pub` on
+# its items — both PyO3 and RustCall's Python host reach items through the
+# module initializer at the bottom of `src/lib.rs`.
+#
+# It is a real Python extension: `cdylib` and pyo3's `extension-module` feature,
+# the build that leaves libpython's symbols to the interpreter that loads it.
+# RustCall's `pyo3_host=true` builds exactly this and imports it, so nothing
+# here changes for Julia's sake.
+[package]
+name = "vec2_pyo3"
+version = "0.1.0"
+edition = "2021"
+description = "The Rust half of handouts/withpyo3: a PyO3 extension used from both Python and Julia"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.29", default-features = false, features = ["macros", "extension-module"] }
