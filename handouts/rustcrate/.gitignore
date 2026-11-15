@@ -1,0 +1,26 @@
+# Julia ----------------------------------------------------------------------
+*.jl.cov
+*.jl.*.cov
+*.jl.mem
+*.mem
+lcov.info
+coverage/
+LocalPreferences.toml
+test/Manifest.toml
+
+# `Manifest.toml` at the package root is committed on purpose: it pins the
+# RustCall version and the stdlib versions for this handout.
+
+# Cargo ----------------------------------------------------------------------
+# `@rust_crate` builds into RustCall's cache, but a `cargo` run inside the crate
+# (a `cargo test`, say) writes here.
+deps/vec2_crate/target/
+
+# `deps/vec2_crate/Cargo.lock` is committed on purpose: it pins
+# `rustcall_julia_macros` and its dependencies.
+
+# OS / editor ----------------------------------------------------------------
+.DS_Store
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,21 @@
+# The Rust half of handouts/rustcrate.
+#
+# An ordinary crate: the `#[julia]` attribute from `rustcall_julia_macros` is
+# the only RustCall-specific part. `@rust_crate` in the Julia package scans this
+# crate, builds it and generates the `Bindings` module while the package is
+# precompiled, so the crate neither knows nor cares how it is bound.
+#
+# `rustcall_julia_macros = "0.7"` is the release on crates.io. A developer
+# working from a RustCall.jl checkout can point at its copy instead:
+#     rustcall_julia_macros = { path = "/path/to/RustCall.jl/deps/rustcall_julia_macros" }
+[package]
+name = "vec2_crate"
+version = "0.1.0"
+edition = "2021"
+description = "The Rust half of handouts/rustcrate: #[julia] items bound with @rust_crate"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+rustcall_julia_macros = "0.7"
