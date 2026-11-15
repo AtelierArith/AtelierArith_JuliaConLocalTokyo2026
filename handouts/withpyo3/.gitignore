@@ -15,6 +15,17 @@ test/Manifest.toml
 # PythonCall installs its interpreter here on first use; it is per machine.
 .CondaPkg/
 
+# The Python package built by uv/maturin.
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+src/with_pyo3/*.so
+src/with_pyo3/*.pyd
+src/with_pyo3/*.dylib
+
 # Cargo ----------------------------------------------------------------------
 # The Python host builds into RustCall's cache, but a `cargo` run inside the
 # crate (`cargo test`, say) writes here.

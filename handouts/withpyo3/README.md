@@ -20,14 +20,19 @@ module, so a test can call `vec2_pyo3.add(2, 3)` in Python syntax after calling
 ```
 handouts/withpyo3/
 ├── Project.toml              # Julia package WithPyO3 (RustCall, PythonCall)
+├── pyproject.toml            # Python package built by uv + maturin
+├── uv.lock                   # committed, so the Python build is pinned
 ├── src/
-│   └── WithPyO3.jl           # @rust_crate pyo3_host=true + Julia sugar
+│   ├── WithPyO3.jl           # @rust_crate pyo3_host=true + Julia sugar
+│   └── with_pyo3/
+│       └── __init__.py       # re-exports the compiled extension's API
 ├── deps/vec2_pyo3/
 │   ├── Cargo.toml            # cdylib, pyo3 0.29 extension-module
 │   ├── Cargo.lock            # committed, so pyo3 is pinned
 │   └── src/lib.rs            # #[pyfunction] / #[pyclass] / #[pymodule]
 └── test/
-    └── runtests.jl           # Julia API + Python-side calls on the same module
+    ├── runtests.jl           # Julia API + Python-side calls on the same module
+    └── test_with_pyo3.py     # the Python package's own tests
 ```
 
 Requires RustCall 0.10.1 or later and a Rust toolchain. The crate is built on
@@ -122,10 +127,31 @@ The type-parameter story belongs to `handouts/rustcall` (on demand) and
 | Object lifetime | Julia's finalizer drops the Rust value | owned by Python |
 | Build | with the crate, at precompile | on first call, into RustCall's cache |
 
+## From Python, with uv
+
+The same crate is also a normal Python package. `pyproject.toml` points
+maturin at `deps/vec2_pyo3/Cargo.toml`; uv builds and installs the extension
+as `with_pyo3.vec2_pyo3`, and `src/with_pyo3/__init__.py` re-exports its names.
+
+```sh
+cd handouts/withpyo3
+uv sync
+uv run python -c 'from with_pyo3 import Vec2, add; print(add(2, 3), Vec2(3, 4).norm())'
+```
+
+```
+5 5.0
+```
+
+The Rust source is shared: changing `deps/vec2_pyo3/src/lib.rs` affects both
+`uv sync` (Python) and `Pkg.test()` (Julia). There is no copy of the crate in
+the Python package.
+
 ## Tests
 
 ```sh
 julia --project=handouts/withpyo3 -e 'using Pkg; Pkg.test()'
+uv run pytest
 ```
 
 The Julia tests cover the API; the last two testsets are the point of the

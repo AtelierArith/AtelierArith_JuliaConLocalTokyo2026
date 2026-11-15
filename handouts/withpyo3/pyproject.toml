@@ -1,0 +1,24 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "with-pyo3"
+version = "0.1.0"
+description = "Python package for the vec2_pyo3 PyO3 extension"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[tool.maturin]
+# Build the existing Rust crate as this Python package's extension module.
+manifest-path = "deps/vec2_pyo3/Cargo.toml"
+python-source = "src"
+module-name = "with_pyo3.vec2_pyo3"
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
