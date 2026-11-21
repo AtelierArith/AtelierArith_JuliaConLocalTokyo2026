@@ -1,10 +1,28 @@
 ---
-title: "Quarto Slide Example"
+title: "Let's call Rust from Julia"
+subtitle: "JuliaCon Local Tokyo 2026"
+author: "寺崎 敏志"
 ---
 
 ## Description
 
-Quarto slide example for private use.
+JP) RustCall.jl という Rust の資源を Julia から呼び出すパッケージを作成しました．簡単な使い方から，実用に耐える例を紹介します．
 
-- [Slides](slide/slide.qmd)
-  - Blah blah blah
+EN) I developed RustCall.jl, a Julia package that allows users to access Rust libraries and functionality directly from Julia. In this talk, I'll introduce the basics of RustCall.jl and demonstrate its usage through practical, real-world examples.
+
+## スライド
+
+- [Let's call Rust from Julia](slide/slide.qmd)
+
+## Handouts
+
+| 段階 | ディレクトリ | 内容 |
+| --- | --- | --- |
+| 1 | [`handouts/cffi`](https://github.com/AtelierArith/AtelierArith_JuliaConLocalTokyo2026/tree/main/handouts/cffi) | `dlopen` / `dlsym` / `ccall` で共有ライブラリを自分で呼ぶ |
+| 2 | [`handouts/rustcall`](https://github.com/AtelierArith/AtelierArith_JuliaConLocalTokyo2026/tree/main/handouts/rustcall) | 同じ API を `rust"""` ブロックに書く |
+| 3 | [`handouts/rustcrate`](https://github.com/AtelierArith/AtelierArith_JuliaConLocalTokyo2026/tree/main/handouts/rustcrate) | crate に置いた Rust を `@rust_crate` で束ねる |
+| 4 | [`handouts/withpyo3`](https://github.com/AtelierArith/AtelierArith_JuliaConLocalTokyo2026/tree/main/handouts/withpyo3) | `#[julia]` を足さず、PyO3 の crate をそのまま呼ぶ |
+
+## 関連
+
+- [RustCall.jl](https://github.com/atelierarith/RustCall.jl)
