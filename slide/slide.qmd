@@ -1,5 +1,5 @@
 ---
-title: This is a title
+title: Let's call Rust from Julia
 author: SatoshiTerasaki@AtelierArith
 format:
   revealjs:
@@ -14,13 +14,341 @@ format:
     mermaid-format: png
 ---
 
-## Overview
+## 自己紹介
 
-- Background and Challenges
-- Introduction to Blah blah blah
+- 名前: 寺崎 敏志
+- 某所で研究員しながら個人事業主としても活動
+- 最近は Julia と Rust を使っている
+- AI Agent を使った業務効率化のプロジェクトを進めている
 
 ---
 
-## Appendix
+## Overview
 
-Goma-chan is cute
+- Julia から Rust を呼ぶ — 段階的な 4 つの handout
+- 最終的に [RustCall.jl](https://github.com/atelierarith/RustCall.jl) で同じ API を短く書く
+- 題材: `add` / `mul` と 2D ベクトル `Vec2`
+
+---
+
+## RustCall.jl の Motivation
+
+- AI Agent の登場により，人間がコードを書く必要性がなくなってきた．
+- Rust は人間にとって学習コストが高い言語であるが，AI Agent を使うことで参入コストを下げることができる．
+  - 顧客が Julia から Rust へ移住を始めている．
+  - 科学技術計算記述言語として Rust を使うケースが増えている．
+- Julia から Rust を呼び出すことができるようにしたい．
+  - RustCall.jl を作成
+
+---
+
+## RustCall.jl を使わない場合
+
+共有ライブラリを自分で作り、C ABI で呼ぶ。手順は `handouts/cffi` と同じ。
+
+1. Rust 関数を `#[no_mangle] pub extern "C"` で公開する
+2. `crate-type = ["cdylib"]` で `cargo build --release` する
+3. Julia で `dlopen` → `dlsym` → `ccall` する
+
+```rust
+#[no_mangle]
+pub extern "C" fn add(x: i64, y: i64) -> i64 { x + y }
+```
+
+```julia
+using Libdl
+const lib = dlopen("target/release/libcffi_add.dylib")  # Linux は .so
+add(x, y) = ccall(dlsym(lib, :add), Int64, (Int64, Int64), x, y)
+```
+
+- C ABI はジェネリックを持たないので、型ごとにシンボルを書く
+- 構造体は `#[repr(C)]` でレイアウトを合わせるか、ポインタで渡す
+
+---
+
+## RustCall.jl を使うことで
+
+RustCall.jl を使うことで、README の Quick Start のように、`#[julia]` を付けた関数を、そのまま Julia から呼ぶことができる。
+
+```julia
+using RustCall
+
+rust"""
+#[julia]
+fn add(a: i32, b: i32) -> i32 {
+    a + b
+}
+"""
+
+add(10, 20)  # 30
+```
+
+---
+
+## `rust"""` がすること
+
+1. Julia における rust_str macro のこと．
+2. Rust をコンパイルして共有ライブラリにする（初回だけ。以降はキャッシュ）
+3. `#[julia]` の関数・構造体を、同じ名前の Julia 関数・型にする
+4. 引数と戻り値を変換してから呼ぶ（`10` は `i32`、結果は `Int32`）
+
+`dlopen` / `dlsym` / `ccall` は書かない。`rust_str` マクロの実装の概略は以下の通り。
+
+---
+
+## `rust"""` がすること（展開時）
+
+展開時
+
+```{mermaid}
+%%{init: {"theme": "base", "themeVariables": {"background": "#000000", "primaryColor": "#242424", "primaryTextColor": "#f5f5f5", "primaryBorderColor": "#e07a5f", "lineColor": "#d0d0d0"}}}%%
+flowchart LR
+  A["rust 文字列"] --> B["extract"] --> C["manifest"] --> D["Julia 関数"]
+```
+
+**マクロ展開時**（`src/macros/ruststr.jl`）— ファイルを読み込むとき
+
+1. `rustc --print cfg` を固定し、`#[cfg]` の落ち方が後のコンパイルと一致するようにする
+2. `rustcall-extract expand` が `#[julia]` ごとに C ABI ラッパ（`add` → `rustcall_add`）と panic 用シンボルを足し、署名を TOML の manifest に書く
+3. manifest から Julia 関数・構造体をその場で定義する。ライブラリはまだ無い
+
+---
+
+## `rust"""` がすること（実行時）
+
+1. 展開済みソースなどの SHA-256 でキャッシュを引く。当たれば `dlopen` だけ
+2. 無ければ `rustc --crate-type=cdylib`（`// cargo-deps:` があるときは Cargo）
+3. ハンドルとシンボル表を登録する。呼ぶときは `dlsym` → `ccall` のあと、panic チャネルを確認する
+
+```{mermaid}
+%%{init: {"theme": "base", "themeVariables": {"background": "#000000", "primaryColor": "#242424", "primaryTextColor": "#f5f5f5", "primaryBorderColor": "#e07a5f", "lineColor": "#d0d0d0"}}}%%
+flowchart LR
+  E["そのソース"] --> F["rustc / cargo"] --> G["dlopen"] --> H["ccall"]
+```
+
+---
+
+## 数値
+
+```julia
+rust"""
+#[julia]
+fn sum_of_squares(n: u64) -> u64 {
+    let mut total = 0;
+    for i in 1..=n { total += i * i; }
+    total
+}
+#[julia]
+fn hypot2(x: f64, y: f64) -> f64 { (x * x + y * y).sqrt() }
+"""
+
+sum_of_squares(10), hypot2(3.0, 4.0)   # (385, 5.0)
+# 拒否されるケース: 幅に入らない値
+sum_of_squares(10.0)  # ArgumentError
+```
+
+---
+
+## 文字列
+
+`&str` も `String` も、Julia 側は `String`。UTF-8 のまま渡し、戻り値は Julia の文字列にコピーして Rust 側は解放する。
+
+```julia
+rust"""
+#[julia]
+fn greet(name: &str) -> String { format!("Hello, {name}!") }
+#[julia]
+fn count_chars(s: &str) -> usize { s.chars().count() }
+"""
+
+greet("Julia"), count_chars("世界")   # ("Hello, Julia!", 2)
+```
+
+---
+
+## 配列はコピーしない
+
+`&[T]` は Julia の `Vector` のビュー。`&mut [T]` への書き込みはその配列に入る。要素型は一致が必要で、`Vector{Int}` を `&[f64]` には渡さない。
+
+```julia
+rust"""
+#[julia]
+fn mean(xs: &[f64]) -> f64 { xs.iter().sum::<f64>() / xs.len() as f64 }
+#[julia]
+fn scale(xs: &mut [f64], factor: f64) {
+    for x in xs.iter_mut() { *x *= factor; }
+}
+"""
+
+v = [1.0, 2.0, 3.0]
+mean(v), (scale(v, 10.0); v)   # (2.0, [10.0, 20.0, 30.0])
+```
+
+---
+
+## `Result` と `Option`
+
+失敗しうる処理は `Result`、値が無いことがある処理は `Option`。Julia では `RustCall.RustResult` / `RustCall.RustOption`。
+
+```julia
+rust"""
+#[julia]
+fn safe_div(a: i32, b: i32) -> Result<i32, String> {
+    if b == 0 { Err("division by zero".to_string()) } else { Ok(a / b) }
+}
+#[julia]
+fn first_positive(xs: &[i64]) -> Option<i64> {
+    xs.iter().copied().find(|x| *x > 0)
+}
+"""
+
+RustCall.unwrap(safe_div(10, 2))              # 5
+RustCall.unwrap_or(safe_div(1, 0), Int32(-1)) # -1
+RustCall.unwrap(first_positive([-1, 0, 7]))   # 7
+```
+
+---
+
+## panic は例外になる
+
+`#[julia]` の中の panic はプロセスを落とさず、Julia の例外になる。想定内の失敗は `Result`、バグは panic。
+
+```julia
+rust"""
+#[julia]
+fn checked_sqrt(x: f64) -> f64 {
+    if x < 0.0 { panic!("sqrt of a negative number: {}", x); }
+    x.sqrt()
+}
+"""
+
+checked_sqrt(4.0)    # 2.0
+checked_sqrt(-1.0)   # RustError
+```
+
+---
+
+## 構造体は Julia の型になる
+
+```julia
+rust"""
+#[julia]
+pub struct Counter { value: i32 }
+
+impl Counter {
+    pub fn new(initial: i32) -> Self { Self { value: initial } }
+    pub fn increment(&mut self) { self.value += 1; }
+    pub fn current(&self) -> i32 { self.value }
+}
+"""
+
+c = Counter(0)     # Counter::new
+increment(c); increment(c)
+current(c)         # 2
+c.value = 10
+```
+
+実体は Rust が持つ。Julia はハンドルで、GC 時に Rust が drop する。メソッドは `c.increment()` ではなく `increment(c)`。
+
+---
+
+## ジェネリックは初回呼び出しで単相化
+
+ジェネリック関数は `#[julia]` では Julia 関数にならない。`@rust` が引数の型から `T` を決め、その具体化をコンパイルしてキャッシュする。
+
+```julia
+rust"""
+pub fn largest<T: PartialOrd + Copy>(a: T, b: T) -> T {
+    if a > b { a } else { b }
+}
+"""
+
+@rust largest(Int32(3), Int32(7))   # largest::<i32>
+@rust largest(2.5, 1.5)             # largest::<f64>
+@rust largest(1, 2.5)               # T が一致しないので拒否
+```
+
+---
+
+## crates.io
+
+ブロック先頭の `// cargo-deps:` で依存を書くと、`rustc` ではなく Cargo でビルドする。初回はネットワークが要る。
+
+```julia
+rust"""
+// cargo-deps: rand = "0.8"
+use rand::Rng;
+
+#[julia]
+fn roll_die() -> i32 {
+    rand::thread_rng().gen_range(1..=6)
+}
+"""
+
+roll_die()   # 1 から 6
+```
+
+---
+
+## 大きな Rust は `@rust_crate`
+
+画面に収まらない Rust は crate に置き、`#[julia]` を付けて束ねる。
+
+```rust
+use rustcall_julia_macros::julia;
+
+#[julia]
+pub fn add(a: i32, b: i32) -> i32 { a + b }
+
+#[julia]
+pub struct Point { pub x: f64, pub y: f64 }
+
+#[julia]
+impl Point {
+    #[julia]
+    pub fn new(x: f64, y: f64) -> Self { Point { x, y } }
+    #[julia]
+    pub fn distance(&self) -> f64 { (self.x * self.x + self.y * self.y).sqrt() }
+}
+```
+
+```julia
+const MyCrate = @rust_crate "/path/to/my_crate"
+MyCrate.add(1, 2)                  # 3
+p = MyCrate.Point(3.0, 4.0)
+MyCrate.distance(p)                # 5.0
+```
+
+ジェネリックのオンデマンド単相化は `rust"""` ブロック側。`@rust_crate` が束ねるのは具体的な項目。
+
+---
+
+## PyO3 の crate はそのまま
+
+Python 向けの `#[pyfunction]` / `#[pyclass]` を、`#[julia]` を足さずに Julia から呼べる。
+
+```julia
+using RustCall
+import PythonCall
+
+const M = @rust_crate "/path/to/pyo3_crate" pyo3_host=true
+M.add(1, 2)
+p = M.Point(3.0, 4.0)
+M.norm(p)
+```
+
+`pyo3_host=true` は拡張を PythonCall で import する。数値と自前の構造体だけなら、Python を起動しない native wrapper が既定。
+
+---
+
+## まとめ
+
+- **cffi** で C ABI の制約を理解する
+- **RustCall** で同じ API を保守可能な形に
+- **crate / PyO3** ルートは既存資産への橋渡し
+- Julia と Rust — AI Agent 時代の科学技術計算の組み合わせ
+
+## ありがとうございました
+
+質問・フィードバック歓迎
+[RustCall.jl](https://github.com/atelierarith/RustCall.jl)

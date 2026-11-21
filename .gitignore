@@ -8,3 +8,5 @@ preview
 
 # macOS
 .DS_Store
+
+/.quarto/
