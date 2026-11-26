@@ -1,0 +1,177 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Let’s call Rust from Julia",
+    "section": "",
+    "text": "JP) RustCall.jl という Rust の資源を Julia から呼び出すパッケージを作成しました．簡単な使い方から，実用に耐える例を紹介します．\nEN) I developed RustCall.jl, a Julia package that allows users to access Rust libraries and functionality directly from Julia. In this talk, I’ll introduce the basics of RustCall.jl and demonstrate its usage through practical, real-world examples."
+  },
+  {
+    "objectID": "index.html#description",
+    "href": "index.html#description",
+    "title": "Let’s call Rust from Julia",
+    "section": "",
+    "text": "JP) RustCall.jl という Rust の資源を Julia から呼び出すパッケージを作成しました．簡単な使い方から，実用に耐える例を紹介します．\nEN) I developed RustCall.jl, a Julia package that allows users to access Rust libraries and functionality directly from Julia. In this talk, I’ll introduce the basics of RustCall.jl and demonstrate its usage through practical, real-world examples."
+  },
+  {
+    "objectID": "index.html#スライド",
+    "href": "index.html#スライド",
+    "title": "Let’s call Rust from Julia",
+    "section": "スライド",
+    "text": "スライド\n\nLet’s call Rust from Julia"
+  },
+  {
+    "objectID": "index.html#handouts",
+    "href": "index.html#handouts",
+    "title": "Let’s call Rust from Julia",
+    "section": "Handouts",
+    "text": "Handouts\n\n\n\n段階\nディレクトリ\n内容\n\n\n\n\n1\nhandouts/cffi\ndlopen / dlsym / ccall で共有ライブラリを自分で呼ぶ\n\n\n2\nhandouts/rustcall\n同じ API を rust\"\"\" ブロックに書く\n\n\n3\nhandouts/rustcrate\ncrate に置いた Rust を @rust_crate で束ねる\n\n\n4\nhandouts/withpyo3\n#[julia] を足さず、PyO3 の crate をそのまま呼ぶ"
+  },
+  {
+    "objectID": "index.html#関連",
+    "href": "index.html#関連",
+    "title": "Let’s call Rust from Julia",
+    "section": "関連",
+    "text": "関連\n\nRustCall.jl"
+  },
+  {
+    "objectID": "slide/slide.html#自己紹介",
+    "href": "slide/slide.html#自己紹介",
+    "title": "Let’s call Rust from Julia",
+    "section": "自己紹介",
+    "text": "自己紹介\n\n名前: 寺崎 敏志\n某所で研究員しながら個人事業主としても活動\n最近は Julia と Rust を使っている\nAI Agent を使った業務効率化のプロジェクトを進めている"
+  },
+  {
+    "objectID": "slide/slide.html#overview",
+    "href": "slide/slide.html#overview",
+    "title": "Let’s call Rust from Julia",
+    "section": "Overview",
+    "text": "Overview\n\nMotivation\nRustCall.jl の使い方・動作原理\n応用\n実例"
+  },
+  {
+    "objectID": "slide/slide.html#rustcall.jl-の-motivation",
+    "href": "slide/slide.html#rustcall.jl-の-motivation",
+    "title": "Let’s call Rust from Julia",
+    "section": "RustCall.jl の Motivation",
+    "text": "RustCall.jl の Motivation\n\nAI Agent の登場により，人間がコードを書く必要性がなくなってきた．\nRust は人間にとって学習コストが高い言語であるが，AI Agent を使うことで参入コストを下げることができる．\n\n顧客が Julia から Rust へ移住を始めている．\n科学技術計算記述言語として Rust を使うケースが増えている．\n\nJulia から Rust を呼び出すことができるようにしたい．\n\nRustCall.jl を作成"
+  },
+  {
+    "objectID": "slide/slide.html#rustcall.jl-を使わない場合",
+    "href": "slide/slide.html#rustcall.jl-を使わない場合",
+    "title": "Let’s call Rust from Julia",
+    "section": "RustCall.jl を使わない場合",
+    "text": "RustCall.jl を使わない場合\n共有ライブラリを自分で作る必要がある．\n\nRust 関数を #[no_mangle] pub extern \"C\" で公開する\ncrate-type = [\"cdylib\"] で cargo build --release する\nJulia で dlopen → dlsym → ccall する\n\n#[no_mangle]\npub extern \"C\" fn add(x: i64, y: i64) -&gt; i64 { x + y }\nusing Libdl\nconst lib = dlopen(\"target/release/libcffi_add.dylib\")  # Linux は .so\nadd(x, y) = ccall(dlsym(lib, :add), Int64, (Int64, Int64), x, y)\n少々手間がかかる．"
+  },
+  {
+    "objectID": "slide/slide.html#rustcall.jl-を使うことで",
+    "href": "slide/slide.html#rustcall.jl-を使うことで",
+    "title": "Let’s call Rust from Julia",
+    "section": "RustCall.jl を使うことで",
+    "text": "RustCall.jl を使うことで\nRustCall.jl を使うことで、README の Quick Start のように、#[julia] を付けた関数を、そのまま Julia から呼ぶことができる。\nusing RustCall\n\nrust\"\"\"\n#[julia]\npub fn add(x: i32, y: i32) -&gt; i32 { x + y }\n\"\"\"\n\nadd(10, 20)  # 30\nユーザは ccall を書かなくてもよくなる．"
+  },
+  {
+    "objectID": "slide/slide.html#rust-の仕組み概要",
+    "href": "slide/slide.html#rust-の仕組み概要",
+    "title": "Let’s call Rust from Julia",
+    "section": "rust\"\"\" の仕組み（概要）",
+    "text": "rust\"\"\" の仕組み（概要）\nrust\"...\" / rust\"\"\"...\"\"\" は @rust_str への非標準文字列リテラル\nmacro rust_str(code)\n    code_str = String(code)\n    expanded = expand_inline(code_str)\n    struct_infos = manifest_struct_infos(expanded.manifest)\n    signatures = manifest_function_signatures(expanded.manifest)\n    julia_defs, julia_func_wrappers =\n        _inline_wrapper_exprs(signatures, struct_infos)\n    return quote\n        lib_name = _compile_and_load_rust(code_str, ...)\n        $(julia_defs...)\n        $(julia_func_wrappers)\n        lib_name\n    end\nend"
+  },
+  {
+    "objectID": "slide/slide.html#expanded.manifest",
+    "href": "slide/slide.html#expanded.manifest",
+    "title": "Let’s call Rust from Julia",
+    "section": "expanded.manifest",
+    "text": "expanded.manifest\nrust\"\"\"\n#[julia]\nfn add(a: i32, b: i32) -&gt; i32 {a + b}\n\"\"\"\n\nexpanded = RustCall.expand_inline(code)\nf = only(expanded.manifest[\"functions\"])\nf[\"name\"], f[\"symbol\"], f[\"return_type\"], [(a[\"name\"], a[\"rust_type\"]) for a in f[\"args\"]]\n結果は次のようになる．\n\"add\", \"rustcall_add\" \"i32\", (\"a\", \"i32\"), (\"b\", \"i32\")\nexpanded.source は概ね次ようなコードを生成. 本当はもっと複雑\nfn add(a: i32, b: i32) -&gt; i32 {a + b}\n\n#[no_mangle]\npub extern \"C\" fn rustcall_add(a: i32, b: i32) -&gt; i32 {add(a, b)}"
+  },
+  {
+    "objectID": "slide/slide.html#syn-crate-を使って-rust-構文解析",
+    "href": "slide/slide.html#syn-crate-を使って-rust-構文解析",
+    "title": "Let’s call Rust from Julia",
+    "section": "syn crate を使って Rust 構文解析",
+    "text": "syn crate を使って Rust 構文解析\nuse syn::{parse_str, ItemFn};\n\nfn main() {\n    let source = r#\"\n        fn add(a: i32, b: i32) -&gt; i32 {\n            a + b\n        }\n    \"#;\n\n    let func: ItemFn = parse_str(source).unwrap();\n\n    println!(\"name = {}\", func.sig.ident);\n    println!(\"args = {}\", func.sig.inputs.len());\n}\n出力は次のようになる．\nname = add\nargs = 2"
+  },
+  {
+    "objectID": "slide/slide.html#quote-crate-が-rust-コード生成",
+    "href": "slide/slide.html#quote-crate-が-rust-コード生成",
+    "title": "Let’s call Rust from Julia",
+    "section": "quote crate が Rust コード生成",
+    "text": "quote crate が Rust コード生成\nuse syn::{parse_str, ItemFn};\nuse quote::{format_ident, quote};\nfn main() {\n    let source = r#\"\n        fn add(a: i32, b: i32) -&gt; i32 {a + b}\n    \"#;\n    let func: ItemFn = parse_str(source).unwrap();\n    let name = &func.sig.ident;\n    let wrapper_name = format_ident!(\"rustcall_{}\", name);\n    let tokens = quote! {\n        #[unsafe(no_mangle)]\n        pub extern \"C\" fn #wrapper_name(a: i32, b: i32) -&gt; i32 {\n            #name(a, b)\n        }\n    };\n}"
+  },
+  {
+    "objectID": "slide/slide.html#共有ライブラリへのコンパイル",
+    "href": "slide/slide.html#共有ライブラリへのコンパイル",
+    "title": "Let’s call Rust from Julia",
+    "section": "共有ライブラリへのコンパイル",
+    "text": "共有ライブラリへのコンパイル\n共有ライブラリを生成する．\nrustc --crate-type=cdylib -C opt-level=2 -C panic=unwind lib.rs\nRust の環境構築\n\nRustToolChain.jl がコンパイルを担う\n\nRust の環境がなければ自動でインストールをするパッケージ．\n既に Rust の環境があればそれを使う．"
+  },
+  {
+    "objectID": "slide/slide.html#add-関数の生成",
+    "href": "slide/slide.html#add-関数の生成",
+    "title": "Let’s call Rust from Julia",
+    "section": "add 関数の生成",
+    "text": "add 関数の生成\nfunction add(a, b)\n    target = RustCall.cached_call_target(CACHE, @__MODULE__, \"rustcall_add\")\n    RustCall.guard_rust_panic_ptr(\n        RustCall.call_rust_function(target.func_ptr, Int32, Base.Int32(a), Base.Int32(b)),\n        target.channel, \"add\")\nend"
+  },
+  {
+    "objectID": "slide/slide.html#配列の取り扱い",
+    "href": "slide/slide.html#配列の取り扱い",
+    "title": "Let’s call Rust from Julia",
+    "section": "配列の取り扱い",
+    "text": "配列の取り扱い\nusing RustCall\n\nrust\"\"\"\n#[julia]\nfn mean(xs: &[f64]) -&gt; f64 { xs.iter().sum::&lt;f64&gt;() / xs.len() as f64 }\n\n#[julia]\nfn scale(xs: &mut [f64], factor: f64) {\n    for x in xs.iter_mut() { *x *= factor; }\n}\n\"\"\"\n\nv = [1.0, 2.0, 3.0]\nmean(v) # 2.0\nscale(v, 10.0)\nv # [10.0, 20.0, 30.0]"
+  },
+  {
+    "objectID": "slide/slide.html#generics-の対応",
+    "href": "slide/slide.html#generics-の対応",
+    "title": "Let’s call Rust from Julia",
+    "section": "Generics の対応",
+    "text": "Generics の対応\nGenerics の対応は experimental である．rust\"...\" の文法でのみ対応.\nusing RustCall\n\nrust\"\"\"\n#[julia]\nfn largest&lt;T: PartialOrd + Copy&gt;(a: T, b: T) -&gt; T {\n    if a &gt; b { a } else { b }\n}\n\"\"\"\n\n`@rust` を先頭につける必要があります．\n\n# largest::&lt;i32&gt;\nprintln(@rust largest(Int32(3), Int32(7))) # 7\n# largest::&lt;f64&gt;\nprintln(@rust largest(2.5, 1.5)) # 2.5\nRemark\n@rust largest(3, 4.0) はエラーになる．\n\nConflicting types for parameter T in ‘largest’: Int64 vs Float64"
+  },
+  {
+    "objectID": "slide/slide.html#crates.io",
+    "href": "slide/slide.html#crates.io",
+    "title": "Let’s call Rust from Julia",
+    "section": "crates.io",
+    "text": "crates.io\nブロック先頭の // cargo-deps: で依存を書くと、rustc ではなく Cargo でビルドする。初回はネットワークが要る。\nrust\"\"\"\n// cargo-deps: rand = \"0.8\"\nuse rand::Rng;\n\n#[julia]\nfn roll_die() -&gt; i32 {\n    rand::thread_rng().gen_range(1..=6)\n}\n\"\"\"\n\nroll_die()   # 1 から 6"
+  },
+  {
+    "objectID": "slide/slide.html#rust_crate-の使い方",
+    "href": "slide/slide.html#rust_crate-の使い方",
+    "title": "Let’s call Rust from Julia",
+    "section": "@rust_crate の使い方",
+    "text": "@rust_crate の使い方\n// handouts/rustcrate/deps/vec2_crate/src/lib.rs（抜粋）\nuse rustcall_julia_macros::julia;\n#[julia]\npub fn add(x: i64, y: i64) -&gt; i64 { x + y }\n#[julia]\npub struct Vec2d { pub x: f64, pub y: f64 }\n#[julia]\nimpl Vec2d {\n    #[julia]\n    pub fn new(x: f64, y: f64) -&gt; Self { Vec2d { x, y } }\n    #[julia]\n    pub fn norm(&self) -&gt; f64 { (self.x * self.x + self.y * self.y).sqrt() }\n}\nusing RustCall\n\n@rust_crate joinpath(@__DIR__, \"..\", \"deps\", \"vec2_crate\") submodule=\"Bindings\"\nusing .Bindings: add, Vec2, norm\nadd(1, 2)\nv = Vec2(3.0, 4.0)   # Julia 側は Vec2d を包んだ Vec2{T}\nnorm(v)              # 5.0"
+  },
+  {
+    "objectID": "slide/slide.html#pyo3-をそのまま使う",
+    "href": "slide/slide.html#pyo3-をそのまま使う",
+    "title": "Let’s call Rust from Julia",
+    "section": "PyO3 をそのまま使う",
+    "text": "PyO3 をそのまま使う\n#[pyfunction]\nfn add(x: i32, y: i32) -&gt; i32 { x + y }\n\n#[pyclass]\nstruct Vec2 {\n    #[pyo3(get, set)] x: f64,\n    #[pyo3(get, set)] y: f64,\n}\n#[pymethods]\nimpl Vec2 {\n    #[new]\n    fn new(x: f64, y: f64) -&gt; Self { Vec2 { x, y } }\n    fn norm(&self) -&gt; f64 { (self.x * self.x + self.y * self.y).sqrt() }\n}\nusing RustCall\nimport PythonCall # Internally we use Python resources via PythonCall.jl\n@rust_crate joinpath(@__DIR__, \"..\", \"deps\", \"vec2_pyo3\") submodule=\"Bindings\" pyo3_host=true\nusing .Bindings: Vec2, norm\nadd(2, 3)\nv = Vec2(3.0, 4.0)\nnorm(v) # 5.0"
+  },
+  {
+    "objectID": "slide/slide.html#tenferro.jl",
+    "href": "slide/slide.html#tenferro.jl",
+    "title": "Let’s call Rust from Julia",
+    "section": "Tenferro.jl",
+    "text": "Tenferro.jl\n\nTenferro.jl — tensor4all/tenferro-rs の Julia インタフェース（実験的）\n\n自動微分が可能\n# src/Tenferro.jl\nconst RustCrate = @rust_crate joinpath(@__DIR__, \"..\", \"deps\", \"rust\")\n\nusing Tenferro, DifferentiationInterface\nx = [1.0 2.0; 3.0 4.0]\ngradient(x -&gt; sum(x * x), AutoTenferro(), x)  # ≈ [7.0 11.0; 9.0 13.0]"
+  },
+  {
+    "objectID": "slide/slide.html#diffsol.jl",
+    "href": "slide/slide.html#diffsol.jl",
+    "title": "Let’s call Rust from Julia",
+    "section": "DiffSol.jl",
+    "text": "DiffSol.jl\n\nDiffSol.jl — martinjrobins/diffsol の Julia バインディング\n\n# src/bindings.jl\n@rust_crate joinpath(@__DIR__, \"..\", \"deps\", \"diffsol_jl\") submodule = \"Native\"\n\nusing DiffSol\node = DiffSol.Ode(\"\"\"\nin { r = 1.0 }\nk { 1.0 }\nu { 0.1 }\nF { r * u * (1.0 - u / k) }\n\"\"\")\nsol = solve(ode, [2.0], 0.4)   # パラメータ r = 2.0, t = 0.4 まで積分\nsol.ys"
+  },
+  {
+    "objectID": "slide/slide.html#まとめ",
+    "href": "slide/slide.html#まとめ",
+    "title": "Let’s call Rust from Julia",
+    "section": "まとめ",
+    "text": "まとめ\n\ncffi で C ABI の制約を理解する\nRustCall で同じ API を保守可能な形に\ncrate / PyO3 ルートは既存資産への橋渡し\nJulia と Rust — AI Agent 時代の科学技術計算の組み合わせ"
+  },
+  {
+    "objectID": "slide/slide.html#ありがとうございました",
+    "href": "slide/slide.html#ありがとうございました",
+    "title": "Let’s call Rust from Julia",
+    "section": "ありがとうございました",
+    "text": "ありがとうございました\n質問・フィードバック歓迎 RustCall.jl"
+  }
+]
