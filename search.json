@@ -123,7 +123,7 @@
     "href": "slide/slide.html#generics-の対応",
     "title": "Let’s call Rust from Julia",
     "section": "Generics の対応",
-    "text": "Generics の対応\nGenerics の対応は experimental である．rust\"...\" の文法でのみ対応.\nusing RustCall\n\nrust\"\"\"\n#[julia]\nfn largest&lt;T: PartialOrd + Copy&gt;(a: T, b: T) -&gt; T {\n    if a &gt; b { a } else { b }\n}\n\"\"\"\n\n`@rust` を先頭につける必要があります．\n\n# largest::&lt;i32&gt;\nprintln(@rust largest(Int32(3), Int32(7))) # 7\n# largest::&lt;f64&gt;\nprintln(@rust largest(2.5, 1.5)) # 2.5\nRemark\n@rust largest(3, 4.0) はエラーになる．\n\nConflicting types for parameter T in ‘largest’: Int64 vs Float64"
+    "text": "Generics の対応\nGenerics の対応は experimental である．rust\"...\" の文法でのみ対応.\nusing RustCall\nrust\"\"\"\n#[julia]\nfn largest&lt;T: PartialOrd + Copy&gt;(a: T, b: T) -&gt; T {\n    if a &gt; b { a } else { b }\n}\n\"\"\"\n# `@rust` を先頭につける必要があります．\n# largest::&lt;i32&gt;\nprintln(@rust largest(Int32(3), Int32(7))) # 7\n# largest::&lt;f64&gt;\nprintln(@rust largest(2.5, 1.5)) # 2.5\nRemark\n@rust largest(3, 4.0) はエラーになる．\n\nConflicting types for parameter T in ‘largest’: Int64 vs Float64"
   },
   {
     "objectID": "slide/slide.html#crates.io",

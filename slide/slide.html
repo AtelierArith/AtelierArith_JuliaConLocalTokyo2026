@@ -1444,20 +1444,17 @@ SatoshiTerasaki@AtelierArith
 <h2>Generics の対応</h2>
 <p>Generics の対応は experimental である．<code>rust&quot;...&quot;</code> の文法でのみ対応.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb14-1"><a aria-label="1"></a><span class="im">using</span> <span class="bu">RustCall</span></span>
-<span id="cb14-2"><a aria-label="2"></a></span>
-<span id="cb14-3"><a aria-label="3"></a>rust<span class="st">&quot;&quot;&quot;</span></span>
-<span id="cb14-4"><a aria-label="4"></a><span class="st">#[julia]</span></span>
-<span id="cb14-5"><a aria-label="5"></a><span class="st">fn largest&lt;T: PartialOrd + Copy&gt;(a: T, b: T) -&gt; T {</span></span>
-<span id="cb14-6"><a aria-label="6"></a><span class="st">    if a &gt; b { a } else { b }</span></span>
-<span id="cb14-7"><a aria-label="7"></a><span class="st">}</span></span>
-<span id="cb14-8"><a aria-label="8"></a><span class="st">&quot;&quot;&quot;</span></span>
-<span id="cb14-9"><a aria-label="9"></a></span>
-<span id="cb14-10"><a aria-label="10"></a><span class="ss">`@rust`</span> を先頭につける必要があります．</span>
-<span id="cb14-11"><a aria-label="11"></a></span>
-<span id="cb14-12"><a aria-label="12"></a><span class="co"># largest::&lt;i32&gt;</span></span>
-<span id="cb14-13"><a aria-label="13"></a><span class="fu">println</span>(<span class="pp">@rust</span> <span class="fu">largest</span>(<span class="fu">Int32</span>(<span class="fl">3</span>), <span class="fu">Int32</span>(<span class="fl">7</span>))) <span class="co"># 7</span></span>
-<span id="cb14-14"><a aria-label="14"></a><span class="co"># largest::&lt;f64&gt;</span></span>
-<span id="cb14-15"><a aria-label="15"></a><span class="fu">println</span>(<span class="pp">@rust</span> <span class="fu">largest</span>(<span class="fl">2.5</span>, <span class="fl">1.5</span>)) <span class="co"># 2.5</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb14-2"><a aria-label="2"></a>rust<span class="st">&quot;&quot;&quot;</span></span>
+<span id="cb14-3"><a aria-label="3"></a><span class="st">#[julia]</span></span>
+<span id="cb14-4"><a aria-label="4"></a><span class="st">fn largest&lt;T: PartialOrd + Copy&gt;(a: T, b: T) -&gt; T {</span></span>
+<span id="cb14-5"><a aria-label="5"></a><span class="st">    if a &gt; b { a } else { b }</span></span>
+<span id="cb14-6"><a aria-label="6"></a><span class="st">}</span></span>
+<span id="cb14-7"><a aria-label="7"></a><span class="st">&quot;&quot;&quot;</span></span>
+<span id="cb14-8"><a aria-label="8"></a><span class="co"># `@rust` を先頭につける必要があります．</span></span>
+<span id="cb14-9"><a aria-label="9"></a><span class="co"># largest::&lt;i32&gt;</span></span>
+<span id="cb14-10"><a aria-label="10"></a><span class="fu">println</span>(<span class="pp">@rust</span> <span class="fu">largest</span>(<span class="fu">Int32</span>(<span class="fl">3</span>), <span class="fu">Int32</span>(<span class="fl">7</span>))) <span class="co"># 7</span></span>
+<span id="cb14-11"><a aria-label="11"></a><span class="co"># largest::&lt;f64&gt;</span></span>
+<span id="cb14-12"><a aria-label="12"></a><span class="fu">println</span>(<span class="pp">@rust</span> <span class="fu">largest</span>(<span class="fl">2.5</span>, <span class="fl">1.5</span>)) <span class="co"># 2.5</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <h3 id="remark">Remark</h3>
 <p><code>@rust largest(3, 4.0)</code> はエラーになる．</p>
 <blockquote>
