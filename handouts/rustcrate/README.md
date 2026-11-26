@@ -32,7 +32,7 @@ one is cached).
 use rustcall_julia_macros::julia;
 
 #[julia]
-pub fn add(x: i64, y: i64) -> i64 { x + y }
+pub fn add(x: i32, y: i32) -> i32 { x + y }
 
 #[julia]
 pub struct Vec2d { pub x: f64, pub y: f64 }
@@ -101,7 +101,7 @@ The public API is the one the other two handouts expose:
 
 | Julia call | Rust |
 | --- | --- |
-| `add(1, 2)` | `Bindings.add` → `add(i64, i64)` |
+| `add(1, 2)` | `Bindings.add` → `add(i32, i32)` |
 | `mul(6, 7)`, `mul(1.5f0, 2.0f0)` | `mul<T>` in the block, monomorphized on demand |
 | `sub(6, 7)`, `sub(1.5f0, 2.0f0)` | `sub_i64`, `sub_f32` from the crate |
 | `Vec2(3.0, 4.0)`, `Vec2{Float32}(3, 4)` | `Vec2d`, `Vec2f` allocated by Rust |

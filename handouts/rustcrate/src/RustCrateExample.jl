@@ -10,7 +10,7 @@ The crate is ordinary Rust with `#[julia]` on the items to expose:
 
 ```rust
 #[julia]
-pub fn add(x: i64, y: i64) -> i64 { x + y }
+pub fn add(x: i32, y: i32) -> i32 { x + y }
 
 #[julia]
 pub struct Vec2d { pub x: f64, pub y: f64 }
@@ -52,12 +52,12 @@ export add, mul, sub, Vec2, components, norm, scale!
 # ---------------------------------------------------------------------------
 
 """
-    add(x, y) -> Int64
+    add(x, y) -> Int32
 
-Call the crate's `add`: `x + y` computed with 64-bit integers. Smaller integers
-are widened to `Int64` before the call.
+Call the crate's `add`: `x + y` computed with 32-bit integers. Smaller integers
+are widened to `Int32` before the call.
 """
-add(x::Integer, y::Integer)::Int64 = Bindings.add(Int64(x), Int64(y))
+add(x::Integer, y::Integer)::Int32 = Bindings.add(Int32(x), Int32(y))
 
 """
     sub(x, y)

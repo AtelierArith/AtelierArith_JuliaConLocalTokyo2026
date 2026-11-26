@@ -58,12 +58,12 @@ export add, mul, Vec2, components, norm, scale!, pymodule
 # ---------------------------------------------------------------------------
 
 """
-    add(x, y) -> Int64
+    add(x, y) -> Int32
 
-Call the extension's `add`: `x + y` computed with 64-bit integers. Smaller
-integers are widened to `Int64` before the call.
+Call the extension's `add`: `x + y` computed with 32-bit integers. Smaller
+integers are widened to `Int32` before the call.
 """
-add(x::Integer, y::Integer)::Int64 = Bindings.add(Int64(x), Int64(y))
+add(x::Integer, y::Integer)::Int32 = Bindings.add(Int32(x), Int32(y))
 
 """
     mul(x, y)

@@ -11,12 +11,12 @@
 //! (16 vs 8 bytes) and therefore need different symbols. The macros below just
 //! remove the boilerplate; the ABI is still one function per concrete `T`.
 
-/// Adds two 64-bit integers.
+/// Adds two 32-bit integers.
 ///
 /// `#[no_mangle]` + `extern "C"` make it visible to the dynamic linker as the
 /// symbol `add`.
 #[no_mangle]
-pub extern "C" fn add(x: i64, y: i64) -> i64 {
+pub extern "C" fn add(x: i32, y: i32) -> i32 {
     x + y
 }
 

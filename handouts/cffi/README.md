@@ -32,7 +32,7 @@ Julia loads, `rlib` is what lets the Rust integration test link the crate.
 
 ```rust
 #[no_mangle]
-pub extern "C" fn add(x: i64, y: i64) -> i64 { x + y }
+pub extern "C" fn add(x: i32, y: i32) -> i32 { x + y }
 
 pub fn mul<T>(x: T, y: T) -> T
 where

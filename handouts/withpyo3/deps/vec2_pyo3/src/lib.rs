@@ -17,9 +17,9 @@ use pyo3::prelude::*;
 // Scalars
 // ---------------------------------------------------------------------------
 
-/// Adds two 64-bit integers.
+/// Adds two 32-bit integers.
 #[pyfunction]
-fn add(x: i64, y: i64) -> i64 {
+fn add(x: i32, y: i32) -> i32 {
     x + y
 }
 

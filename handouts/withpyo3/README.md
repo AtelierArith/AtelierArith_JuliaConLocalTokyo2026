@@ -47,7 +47,7 @@ on first use (tab-completion and `Pkg.instantiate()` will do it).
 use pyo3::prelude::*;
 
 #[pyfunction]
-fn add(x: i64, y: i64) -> i64 { x + y }
+fn add(x: i32, y: i32) -> i32 { x + y }
 
 #[pyclass]
 struct Vec2 {

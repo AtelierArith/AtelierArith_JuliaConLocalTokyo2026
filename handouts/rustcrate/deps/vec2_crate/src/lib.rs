@@ -18,9 +18,9 @@ use rustcall_julia_macros::julia;
 // Scalars
 // ---------------------------------------------------------------------------
 
-/// Adds two 64-bit integers.
+/// Adds two 32-bit integers.
 #[julia]
-pub fn add(x: i64, y: i64) -> i64 {
+pub fn add(x: i32, y: i32) -> i32 {
     x + y
 }
 

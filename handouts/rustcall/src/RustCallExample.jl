@@ -37,9 +37,9 @@ export add, mul, Vec2, components, norm, scale!
 # ---------------------------------------------------------------------------
 
 rust"""
-/// Adds two 64-bit integers.
+/// Adds two 32-bit integers.
 #[julia]
-pub fn add(x: i64, y: i64) -> i64 {
+pub fn add(x: i32, y: i32) -> i32 {
     x + y
 }
 
@@ -127,12 +127,12 @@ impl<T: Scalar> Vec2<T> {
 # ---------------------------------------------------------------------------
 
 """
-    add(x, y) -> Int64
+    add(x, y) -> Int32
 
-Call the Rust `add` function: `x + y` computed with 64-bit integers. Smaller
-integers are widened to `Int64` before the call.
+Call the Rust `add` function: `x + y` computed with 32-bit integers. Smaller
+integers are widened to `Int32` before the call.
 """
-add(x::Integer, y::Integer)::Int64 = @rust add(Int64(x), Int64(y))::Int64
+add(x::Integer, y::Integer)::Int32 = @rust add(Int32(x), Int32(y))::Int32
 
 """
     mul(x, y)

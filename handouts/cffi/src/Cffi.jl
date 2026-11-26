@@ -8,7 +8,7 @@ The crate exports scalar functions
 
 ```rust
 #[no_mangle]
-pub extern "C" fn add(x: i64, y: i64) -> i64 { x + y }
+pub extern "C" fn add(x: i32, y: i32) -> i32 { x + y }
 
 pub fn mul<T>(x: T, y: T) -> T where T: std::ops::Mul<Output = T> { x * y }
 ```
@@ -124,11 +124,11 @@ end
 # ---------------------------------------------------------------------------
 
 """
-    add(x, y) -> Int64
+    add(x, y) -> Int32
 
-Call the Rust `add` function: `x + y` computed with 64-bit integers.
+Call the Rust `add` function: `x + y` computed with 32-bit integers.
 """
-add(x::Integer, y::Integer)::Int64 = ccall(_sym(:add), Int64, (Int64, Int64), x, y)
+add(x::Integer, y::Integer)::Int32 = ccall(_sym(:add), Int32, (Int32, Int32), Int32(x), Int32(y))
 
 """
     mul(x, y)

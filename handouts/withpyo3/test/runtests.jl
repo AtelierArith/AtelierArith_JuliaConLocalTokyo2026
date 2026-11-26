@@ -5,8 +5,8 @@ using WithPyO3
 @testset "WithPyO3.add" begin
     @test WithPyO3.add(1, 2) == 3
     @test WithPyO3.add(-5, 5) == 0
-    @test WithPyO3.add(typemax(Int64) - 1, 1) == typemax(Int64)
-    @test WithPyO3.add(Int32(20), Int32(22)) === 42
+    @test WithPyO3.add(typemax(Int32) - 1, 1) == typemax(Int32)
+    @test WithPyO3.add(Int32(20), Int32(22)) === Int32(42)
 end
 
 @testset "WithPyO3.mul (one registered function per type)" begin

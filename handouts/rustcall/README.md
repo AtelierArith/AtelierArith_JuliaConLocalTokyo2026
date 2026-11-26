@@ -47,7 +47,7 @@ directory, no `build.jl` and no `target/`.
 
 ```rust
 #[julia]
-pub fn add(x: i64, y: i64) -> i64 { x + y }
+pub fn add(x: i32, y: i32) -> i32 { x + y }
 
 #[julia]
 pub fn mul<T: std::ops::Mul<Output = T>>(x: T, y: T) -> T { x * y }

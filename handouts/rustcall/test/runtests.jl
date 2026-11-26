@@ -5,9 +5,9 @@ using RustCallExample
 @testset "RustCallExample.add" begin
     @test RustCallExample.add(1, 2) == 3
     @test RustCallExample.add(-5, 5) == 0
-    @test RustCallExample.add(typemax(Int64) - 1, 1) == typemax(Int64)
+    @test RustCallExample.add(typemax(Int32) - 1, 1) == typemax(Int32)
     @test RustCallExample.add(Int32(20), Int32(22)) == 42
-    @test RustCallExample.add(Int32(20), Int32(22)) === 42
+    @test RustCallExample.add(Int32(20), Int32(22)) === Int32(42)
 end
 
 @testset "RustCallExample.mul (on-demand monomorphization)" begin

@@ -4,7 +4,7 @@ using Cffi
 @testset "Cffi.add" begin
     @test Cffi.add(1, 2) == 3
     @test Cffi.add(-5, 5) == 0
-    @test Cffi.add(typemax(Int64) - 1, 1) == typemax(Int64)
+    @test Cffi.add(typemax(Int32) - 1, 1) == typemax(Int32)
     @test Cffi.add(Int32(20), Int32(22)) == 42
 end
 

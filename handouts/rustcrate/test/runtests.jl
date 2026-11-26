@@ -5,9 +5,9 @@ using RustCrateExample
 @testset "RustCrateExample.add" begin
     @test RustCrateExample.add(1, 2) == 3
     @test RustCrateExample.add(-5, 5) == 0
-    @test RustCrateExample.add(typemax(Int64) - 1, 1) == typemax(Int64)
+    @test RustCrateExample.add(typemax(Int32) - 1, 1) == typemax(Int32)
     @test RustCrateExample.add(Int32(20), Int32(22)) == 42
-    @test RustCrateExample.add(Int32(20), Int32(22)) === 42
+    @test RustCrateExample.add(Int32(20), Int32(22)) === Int32(42)
 end
 
 @testset "RustCrateExample.mul (one exported function per type)" begin
