@@ -25,7 +25,7 @@
     "href": "index.html#handouts",
     "title": "Let’s call Rust from Julia",
     "section": "Handouts",
-    "text": "Handouts\n\n\n\n段階\nディレクトリ\n内容\n\n\n\n\n1\nhandouts/cffi\ndlopen / dlsym / ccall で共有ライブラリを自分で呼ぶ\n\n\n2\nhandouts/rustcall\n同じ API を rust\"\"\" ブロックに書く\n\n\n3\nhandouts/rustcrate\ncrate に置いた Rust を @rust_crate で束ねる\n\n\n4\nhandouts/withpyo3\n#[julia] を足さず、PyO3 の crate をそのまま呼ぶ"
+    "text": "Handouts\n\n\n\nStep\nDirectory\nContents\n\n\n\n\n1\nhandouts/cffi\nCall a shared library yourself with dlopen / dlsym / ccall\n\n\n2\nhandouts/rustcall\nWrite the same API in a rust\"\"\" block\n\n\n3\nhandouts/rustcrate\nWire up Rust in a crate with @rust_crate\n\n\n4\nhandouts/withpyo3\nCall a PyO3 crate as-is, without adding #[julia]"
   },
   {
     "objectID": "index.html#関連",

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="author" content="寺崎 敏志">
+<meta name="author" content="Satoshi Terasaki">
 
 <title>Let’s call Rust from Julia</title>
 <style>
@@ -143,7 +143,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">作者</div>
     <div class="quarto-title-meta-contents">
-             <p>寺崎 敏志 </p>
+             <p>Satoshi Terasaki </p>
           </div>
   </div>
     
@@ -172,31 +172,31 @@ ul.task-list li input[type="checkbox"] {
 <table class="caption-top table">
 <thead>
 <tr class="header">
-<th>段階</th>
-<th>ディレクトリ</th>
-<th>内容</th>
+<th>Step</th>
+<th>Directory</th>
+<th>Contents</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td>1</td>
 <td><a href="https://github.com/AtelierArith/AtelierArith_JuliaConLocalTokyo2026/tree/main/handouts/cffi"><code>handouts/cffi</code></a></td>
-<td><code>dlopen</code> / <code>dlsym</code> / <code>ccall</code> で共有ライブラリを自分で呼ぶ</td>
+<td>Call a shared library yourself with <code>dlopen</code> / <code>dlsym</code> / <code>ccall</code></td>
 </tr>
 <tr class="even">
 <td>2</td>
 <td><a href="https://github.com/AtelierArith/AtelierArith_JuliaConLocalTokyo2026/tree/main/handouts/rustcall"><code>handouts/rustcall</code></a></td>
-<td>同じ API を <code>rust"""</code> ブロックに書く</td>
+<td>Write the same API in a <code>rust"""</code> block</td>
 </tr>
 <tr class="odd">
 <td>3</td>
 <td><a href="https://github.com/AtelierArith/AtelierArith_JuliaConLocalTokyo2026/tree/main/handouts/rustcrate"><code>handouts/rustcrate</code></a></td>
-<td>crate に置いた Rust を <code>@rust_crate</code> で束ねる</td>
+<td>Wire up Rust in a crate with <code>@rust_crate</code></td>
 </tr>
 <tr class="even">
 <td>4</td>
 <td><a href="https://github.com/AtelierArith/AtelierArith_JuliaConLocalTokyo2026/tree/main/handouts/withpyo3"><code>handouts/withpyo3</code></a></td>
-<td><code>#[julia]</code> を足さず、PyO3 の crate をそのまま呼ぶ</td>
+<td>Call a PyO3 crate as-is, without adding <code>#[julia]</code></td>
 </tr>
 </tbody>
 </table>
@@ -284,7 +284,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/AtelierArith\.github\.io\/AtelierArith_JuliaConLocalTokyo2026\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
