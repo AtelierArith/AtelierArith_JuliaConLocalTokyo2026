@@ -302,20 +302,15 @@ roll_die()   # 1 から 6
 
 ---
 
-## handouts/rustcrate — `@rust_crate`
-
-`deps/vec2_crate` に Rust を置き、プリコンパイル時に `Bindings` を生成（`#[julia]` は**具体型のみ**）。
+## `@rust_crate` の使い方
 
 ```rust
 // handouts/rustcrate/deps/vec2_crate/src/lib.rs（抜粋）
 use rustcall_julia_macros::julia;
-
 #[julia]
 pub fn add(x: i64, y: i64) -> i64 { x + y }
-
 #[julia]
 pub struct Vec2d { pub x: f64, pub y: f64 }
-
 #[julia]
 impl Vec2d {
     #[julia]
@@ -335,18 +330,13 @@ v = Vec2(3.0, 4.0)   # Julia 側は Vec2d を包んだ Vec2{T}
 norm(v)              # 5.0
 ```
 
-ジェネリック `mul` は crate ではなく、同パッケージ内の `rust"""` でオンデマンド単相化。
-
 ---
 
-## handouts/withpyo3 — PyO3 をそのまま
-
-`#[julia]` なし・`pub` なしの PyO3 拡張を `pyo3_host=true` で PythonCall 経由にバインド。
+## PyO3 をそのまま使う
 
 ```rust
-// handouts/withpyo3/deps/vec2_pyo3/src/lib.rs（抜粋）
 #[pyfunction]
-fn add(x: i64, y: i64) -> i64 { x + y }
+fn add(x: i32, y: i32) -> i32 { x + y }
 
 #[pyclass]
 struct Vec2 {
@@ -363,13 +353,54 @@ impl Vec2 {
 
 ```julia
 using RustCall
-import PythonCall
-# WithPyO3.jl
+import PythonCall # Internally we use Python resources via PythonCall.jl
 @rust_crate joinpath(@__DIR__, "..", "deps", "vec2_pyo3") submodule="Bindings" pyo3_host=true
 using .Bindings: Vec2, norm
 add(2, 3)
 v = Vec2(3.0, 4.0)
 norm(v) # 5.0
+```
+
+---
+
+# 実例
+
+---
+
+## Tenferro.jl
+
+- [Tenferro.jl](https://github.com/AtelierArith/Tenferro.jl) — [tensor4all/tenferro-rs](https://github.com/tensor4all/tenferro-rs) の Julia インタフェース（実験的）
+
+自動微分が可能
+
+```julia
+# src/Tenferro.jl
+const RustCrate = @rust_crate joinpath(@__DIR__, "..", "deps", "rust")
+
+using Tenferro, DifferentiationInterface
+x = [1.0 2.0; 3.0 4.0]
+gradient(x -> sum(x * x), AutoTenferro(), x)  # ≈ [7.0 11.0; 9.0 13.0]
+```
+
+---
+
+## DiffSol.jl
+
+- [DiffSol.jl](https://github.com/AtelierArith/DiffSol.jl) — [martinjrobins/diffsol](https://github.com/martinjrobins/diffsol) の Julia バインディング
+
+```julia
+# src/bindings.jl
+@rust_crate joinpath(@__DIR__, "..", "deps", "diffsol_jl") submodule = "Native"
+
+using DiffSol
+ode = DiffSol.Ode("""
+in { r = 1.0 }
+k { 1.0 }
+u { 0.1 }
+F { r * u * (1.0 - u / k) }
+""")
+sol = solve(ode, [2.0], 0.4)   # パラメータ r = 2.0, t = 0.4 まで積分
+sol.ys
 ```
 
 ---
