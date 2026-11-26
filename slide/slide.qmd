@@ -18,9 +18,9 @@ format:
 
 Link to this slide:
 
-[![](qr-slide.png){width=220}](https://atelierarith.github.io/AtelierArith_JuliaConLocalTokyo2026/slide/slide.html)
+[![](qr-slide.png){width=220}](https://atelierarith.github.io/AtelierArith_JuliaConLocalTokyo2026/)
 
-<https://atelierarith.github.io/AtelierArith_JuliaConLocalTokyo2026/slide/slide.html>
+<https://atelierarith.github.io/AtelierArith_JuliaConLocalTokyo2026/>
 
 ## 自己紹介
 
