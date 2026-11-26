@@ -10,7 +10,7 @@ JP) RustCall.jl という Rust の資源を Julia から呼び出すパッケー
 
 EN) I developed RustCall.jl, a Julia package that allows users to access Rust libraries and functionality directly from Julia. In this talk, I'll introduce the basics of RustCall.jl and demonstrate its usage through practical, real-world examples.
 
-## スライド
+## Slides
 
 - [Let's call Rust from Julia](slide/slide.qmd)
 
@@ -23,6 +23,6 @@ EN) I developed RustCall.jl, a Julia package that allows users to access Rust li
 | 3 | [`handouts/rustcrate`](https://github.com/AtelierArith/AtelierArith_JuliaConLocalTokyo2026/tree/main/handouts/rustcrate) | Wire up Rust in a crate with `@rust_crate` |
 | 4 | [`handouts/withpyo3`](https://github.com/AtelierArith/AtelierArith_JuliaConLocalTokyo2026/tree/main/handouts/withpyo3) | Call a PyO3 crate as-is, without adding `#[julia]` |
 
-## 関連
+## Packages
 
 - [RustCall.jl](https://github.com/atelierarith/RustCall.jl)
