@@ -14,11 +14,11 @@
     "text": "JP) RustCall.jl という Rust の資源を Julia から呼び出すパッケージを作成しました．簡単な使い方から，実用に耐える例を紹介します．\nEN) I developed RustCall.jl, a Julia package that allows users to access Rust libraries and functionality directly from Julia. In this talk, I’ll introduce the basics of RustCall.jl and demonstrate its usage through practical, real-world examples."
   },
   {
-    "objectID": "index.html#スライド",
-    "href": "index.html#スライド",
+    "objectID": "index.html#slides",
+    "href": "index.html#slides",
     "title": "Let’s call Rust from Julia",
-    "section": "スライド",
-    "text": "スライド\n\nLet’s call Rust from Julia"
+    "section": "Slides",
+    "text": "Slides\n\nLet’s call Rust from Julia"
   },
   {
     "objectID": "index.html#handouts",
@@ -28,11 +28,11 @@
     "text": "Handouts\n\n\n\nStep\nDirectory\nContents\n\n\n\n\n1\nhandouts/cffi\nCall a shared library yourself with dlopen / dlsym / ccall\n\n\n2\nhandouts/rustcall\nWrite the same API in a rust\"\"\" block\n\n\n3\nhandouts/rustcrate\nWire up Rust in a crate with @rust_crate\n\n\n4\nhandouts/withpyo3\nCall a PyO3 crate as-is, without adding #[julia]"
   },
   {
-    "objectID": "index.html#関連",
-    "href": "index.html#関連",
+    "objectID": "index.html#packages",
+    "href": "index.html#packages",
     "title": "Let’s call Rust from Julia",
-    "section": "関連",
-    "text": "関連\n\nRustCall.jl"
+    "section": "Packages",
+    "text": "Packages\n\nRustCall.jl"
   },
   {
     "objectID": "slide/slide.html#自己紹介",
