@@ -158,7 +158,7 @@
     "href": "slide/slide.html#diffsol.jl",
     "title": "Let’s call Rust from Julia",
     "section": "DiffSol.jl",
-    "text": "DiffSol.jl\n\nDiffSol.jl — martinjrobins/diffsol の Julia バインディング\n\n# src/bindings.jl\n@rust_crate joinpath(@__DIR__, \"..\", \"deps\", \"diffsol_jl\") submodule = \"Native\"\n\nusing DiffSol\node = DiffSol.Ode(\"\"\"\nin { r = 1.0 }\nk { 1.0 }\nu { 0.1 }\nF { r * u * (1.0 - u / k) }\n\"\"\")\nsol = solve(ode, [2.0], 0.4)   # パラメータ r = 2.0, t = 0.4 まで積分\nsol.ys"
+    "text": "DiffSol.jl\n\nDiffSol.jl — martinjrobins/diffsol の Julia バインディング\n\nusing DiffSol\node = DiffSol.Ode(\"\"\"\nin { r = 1.0 }\nk { 1.0 }\nu { 0.1 }\nF { r * u * (1.0 - u / k) }\n\"\"\")\nsol = solve(ode, [2.0], 0.4)   # パラメータ r = 2.0, t = 0.4 まで積分\nsol.ys"
   },
   {
     "objectID": "slide/slide.html#まとめ",

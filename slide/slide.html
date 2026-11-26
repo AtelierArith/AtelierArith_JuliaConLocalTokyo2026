@@ -1549,18 +1549,15 @@ SatoshiTerasaki@AtelierArith
 <ul>
 <li><a href="https://github.com/AtelierArith/DiffSol.jl">DiffSol.jl</a> — <a href="https://github.com/martinjrobins/diffsol">martinjrobins/diffsol</a> の Julia バインディング</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb21-1"><a aria-label="1"></a><span class="co"># src/bindings.jl</span></span>
-<span id="cb21-2"><a aria-label="2"></a><span class="pp">@rust_crate</span> <span class="fu">joinpath</span>(<span class="pp">@__DIR__</span>, <span class="st">&quot;..&quot;</span>, <span class="st">&quot;deps&quot;</span>, <span class="st">&quot;diffsol_jl&quot;</span>) submodule <span class="op">=</span> <span class="st">&quot;Native&quot;</span></span>
-<span id="cb21-3"><a aria-label="3"></a></span>
-<span id="cb21-4"><a aria-label="4"></a><span class="im">using</span> <span class="bu">DiffSol</span></span>
-<span id="cb21-5"><a aria-label="5"></a>ode <span class="op">=</span> DiffSol.<span class="fu">Ode</span>(<span class="st">&quot;&quot;&quot;</span></span>
-<span id="cb21-6"><a aria-label="6"></a><span class="st">in { r = 1.0 }</span></span>
-<span id="cb21-7"><a aria-label="7"></a><span class="st">k { 1.0 }</span></span>
-<span id="cb21-8"><a aria-label="8"></a><span class="st">u { 0.1 }</span></span>
-<span id="cb21-9"><a aria-label="9"></a><span class="st">F { r * u * (1.0 - u / k) }</span></span>
-<span id="cb21-10"><a aria-label="10"></a><span class="st">&quot;&quot;&quot;</span>)</span>
-<span id="cb21-11"><a aria-label="11"></a>sol <span class="op">=</span> <span class="fu">solve</span>(ode, [<span class="fl">2.0</span>], <span class="fl">0.4</span>)   <span class="co"># パラメータ r = 2.0, t = 0.4 まで積分</span></span>
-<span id="cb21-12"><a aria-label="12"></a>sol.ys</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb21-1"><a aria-label="1"></a><span class="im">using</span> <span class="bu">DiffSol</span></span>
+<span id="cb21-2"><a aria-label="2"></a>ode <span class="op">=</span> DiffSol.<span class="fu">Ode</span>(<span class="st">&quot;&quot;&quot;</span></span>
+<span id="cb21-3"><a aria-label="3"></a><span class="st">in { r = 1.0 }</span></span>
+<span id="cb21-4"><a aria-label="4"></a><span class="st">k { 1.0 }</span></span>
+<span id="cb21-5"><a aria-label="5"></a><span class="st">u { 0.1 }</span></span>
+<span id="cb21-6"><a aria-label="6"></a><span class="st">F { r * u * (1.0 - u / k) }</span></span>
+<span id="cb21-7"><a aria-label="7"></a><span class="st">&quot;&quot;&quot;</span>)</span>
+<span id="cb21-8"><a aria-label="8"></a>sol <span class="op">=</span> <span class="fu">solve</span>(ode, [<span class="fl">2.0</span>], <span class="fl">0.4</span>)   <span class="co"># パラメータ r = 2.0, t = 0.4 まで積分</span></span>
+<span id="cb21-9"><a aria-label="9"></a>sol.ys</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="まとめ" class="slide level2">
 <h2>まとめ</h2>
