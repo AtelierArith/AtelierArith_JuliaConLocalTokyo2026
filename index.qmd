@@ -1,7 +1,7 @@
 ---
 title: "Let's call Rust from Julia"
 subtitle: "JuliaCon Local Tokyo 2026"
-author: "寺崎 敏志"
+author: "Satoshi Terasaki"
 ---
 
 ## Description
@@ -16,12 +16,12 @@ EN) I developed RustCall.jl, a Julia package that allows users to access Rust li
 
 ## Handouts
 
-| 段階 | ディレクトリ | 内容 |
+| Step | Directory | Contents |
 | --- | --- | --- |
-| 1 | [`handouts/cffi`](https://github.com/AtelierArith/AtelierArith_JuliaConLocalTokyo2026/tree/main/handouts/cffi) | `dlopen` / `dlsym` / `ccall` で共有ライブラリを自分で呼ぶ |
-| 2 | [`handouts/rustcall`](https://github.com/AtelierArith/AtelierArith_JuliaConLocalTokyo2026/tree/main/handouts/rustcall) | 同じ API を `rust"""` ブロックに書く |
-| 3 | [`handouts/rustcrate`](https://github.com/AtelierArith/AtelierArith_JuliaConLocalTokyo2026/tree/main/handouts/rustcrate) | crate に置いた Rust を `@rust_crate` で束ねる |
-| 4 | [`handouts/withpyo3`](https://github.com/AtelierArith/AtelierArith_JuliaConLocalTokyo2026/tree/main/handouts/withpyo3) | `#[julia]` を足さず、PyO3 の crate をそのまま呼ぶ |
+| 1 | [`handouts/cffi`](https://github.com/AtelierArith/AtelierArith_JuliaConLocalTokyo2026/tree/main/handouts/cffi) | Call a shared library yourself with `dlopen` / `dlsym` / `ccall` |
+| 2 | [`handouts/rustcall`](https://github.com/AtelierArith/AtelierArith_JuliaConLocalTokyo2026/tree/main/handouts/rustcall) | Write the same API in a `rust"""` block |
+| 3 | [`handouts/rustcrate`](https://github.com/AtelierArith/AtelierArith_JuliaConLocalTokyo2026/tree/main/handouts/rustcrate) | Wire up Rust in a crate with `@rust_crate` |
+| 4 | [`handouts/withpyo3`](https://github.com/AtelierArith/AtelierArith_JuliaConLocalTokyo2026/tree/main/handouts/withpyo3) | Call a PyO3 crate as-is, without adding `#[julia]` |
 
 ## 関連
 
