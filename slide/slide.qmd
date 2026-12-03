@@ -413,6 +413,8 @@ _, loss, _, ts = Training.single_train_step!(
 
 - [DiffSol.jl](https://github.com/AtelierArith/DiffSol.jl) — a Julia binding for [martinjrobins/diffsol](https://github.com/martinjrobins/diffsol)
 
+Solve the differential equation `du/dt = r * u * (1 - u / k),    u(0) = 0.1`
+
 ```julia
 using DiffSol
 ode = DiffSol.Ode("""
@@ -421,7 +423,7 @@ k { 1.0 }
 u { 0.1 }
 F { r * u * (1.0 - u / k) }
 """)
-sol = solve(ode, [2.0], 0.4)   # Integrate to t = 0.4 with parameter r = 2.0
+sol = solve(ode, [2.0], 0.4) # Integrate to t = 0.4 with parameter r = 2.0
 sol.ys
 ```
 
