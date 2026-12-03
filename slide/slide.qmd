@@ -389,6 +389,26 @@ gradient(x -> sum(x * x), AutoTenferro(), x)  # ≈ [7.0 11.0; 9.0 13.0]
 
 ---
 
+## TenferroLux.jl
+
+An experimental package that lets Tenferro.jl work with Lux.jl
+
+```julia
+using Lux, Optimisers, TenferroLux
+
+model = Chain(Dense(784 => 128, relu), BatchNorm(128), Dropout(0.1), Dense(128 => 10))
+ps, st = Lux.setup(rng, model)
+ts = Training.TrainState(model, ps, st, Adam(1f-3))
+_, loss, _, ts = Training.single_train_step!(
+    AutoTenferro(), # TenferroLux exports
+    CrossEntropyLoss(;
+    logits=Val(true)),
+    (x, y), ts
+)
+```
+
+---
+
 ## DiffSol.jl
 
 - [DiffSol.jl](https://github.com/AtelierArith/DiffSol.jl) — a Julia binding for [martinjrobins/diffsol](https://github.com/martinjrobins/diffsol)
