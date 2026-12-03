@@ -165,7 +165,7 @@
     "href": "slide/slide.html#diffsol.jl",
     "title": "Let’s call Rust from Julia",
     "section": "DiffSol.jl",
-    "text": "DiffSol.jl\n\nDiffSol.jl — a Julia binding for martinjrobins/diffsol\n\nusing DiffSol\node = DiffSol.Ode(\"\"\"\nin { r = 1.0 }\nk { 1.0 }\nu { 0.1 }\nF { r * u * (1.0 - u / k) }\n\"\"\")\nsol = solve(ode, [2.0], 0.4)   # Integrate to t = 0.4 with parameter r = 2.0\nsol.ys"
+    "text": "DiffSol.jl\n\nDiffSol.jl — a Julia binding for martinjrobins/diffsol\n\nSolve the differential equation du/dt = r * u * (1 - u / k),    u(0) = 0.1\nusing DiffSol\node = DiffSol.Ode(\"\"\"\nin { r = 1.0 }\nk { 1.0 }\nu { 0.1 }\nF { r * u * (1.0 - u / k) }\n\"\"\")\nsol = solve(ode, [2.0], 0.4) # Integrate to t = 0.4 with parameter r = 2.0\nsol.ys"
   },
   {
     "objectID": "slide/slide.html#summary",

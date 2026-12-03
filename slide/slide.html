@@ -1400,6 +1400,7 @@ SatoshiTerasaki@AtelierArith
 <ul>
 <li><a href="https://github.com/AtelierArith/DiffSol.jl">DiffSol.jl</a> — a Julia binding for <a href="https://github.com/martinjrobins/diffsol">martinjrobins/diffsol</a></li>
 </ul>
+<p>Solve the differential equation <code>du/dt = r * u * (1 - u / k),    u(0) = 0.1</code></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode numberSource julia number-lines code-with-copy"><code class="sourceCode julia"><span id="cb22-1"><a aria-label="1"></a><span class="im">using</span> <span class="bu">DiffSol</span></span>
 <span id="cb22-2"><a aria-label="2"></a>ode <span class="op">=</span> DiffSol.<span class="fu">Ode</span>(<span class="st">&quot;&quot;&quot;</span></span>
 <span id="cb22-3"><a aria-label="3"></a><span class="st">in { r = 1.0 }</span></span>
@@ -1407,7 +1408,7 @@ SatoshiTerasaki@AtelierArith
 <span id="cb22-5"><a aria-label="5"></a><span class="st">u { 0.1 }</span></span>
 <span id="cb22-6"><a aria-label="6"></a><span class="st">F { r * u * (1.0 - u / k) }</span></span>
 <span id="cb22-7"><a aria-label="7"></a><span class="st">&quot;&quot;&quot;</span>)</span>
-<span id="cb22-8"><a aria-label="8"></a>sol <span class="op">=</span> <span class="fu">solve</span>(ode, [<span class="fl">2.0</span>], <span class="fl">0.4</span>)   <span class="co"># Integrate to t = 0.4 with parameter r = 2.0</span></span>
+<span id="cb22-8"><a aria-label="8"></a>sol <span class="op">=</span> <span class="fu">solve</span>(ode, [<span class="fl">2.0</span>], <span class="fl">0.4</span>) <span class="co"># Integrate to t = 0.4 with parameter r = 2.0</span></span>
 <span id="cb22-9"><a aria-label="9"></a>sol.ys</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="summary" class="slide level2">
