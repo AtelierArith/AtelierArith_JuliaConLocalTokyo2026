@@ -22,42 +22,42 @@ Link to this slide:
 
 <https://atelierarith.github.io/AtelierArith_JuliaConLocalTokyo2026/>
 
-## 自己紹介
+## About me
 
-- 名前: 寺崎 敏志
-- 某所で研究員しながら個人事業主としても活動
-- 最近は Julia と Rust を使っている
-- AI Agent を使った業務効率化のプロジェクトを進めている
+- Name: Satoshi Terasaki
+- Researcher, and also working as a sole proprietor
+- Lately working with Julia and Rust
+- Running a project on workflow automation with AI agents
 
 ---
 
 ## Overview
 
 - Motivation
-- RustCall.jl の使い方・動作原理
-- 応用
-- 実例
+- How RustCall.jl works
+- Applications
+- Case studies
 
 ---
 
-## RustCall.jl の Motivation
+## Motivation for RustCall.jl
 
-- AI Agent の登場により，人間がコードを書く必要性がなくなってきた．
-- Rust は人間にとって学習コストが高い言語であるが，AI Agent を使うことで参入コストを下げることができる．
-  - 顧客が Julia から Rust へ移住を始めている．
-  - 科学技術計算記述言語として Rust を使うケースが増えている．
-- Julia から Rust を呼び出すことができるようにしたい．
-  - RustCall.jl を作成
+- With AI agents, people no longer have to write every line of code themselves.
+- Rust has a high learning cost for humans, but AI agents lower the barrier to entry.
+  - Customers are starting to move from Julia to Rust.
+  - More projects use Rust as a language for scientific computing.
+- We want to call Rust from Julia.
+  - That is why we built RustCall.jl.
 
 ---
 
-## RustCall.jl を使わない場合
+## Without RustCall.jl
 
-共有ライブラリを自分で作る必要がある．
+You have to build the shared library yourself.
 
-1. Rust 関数を `#[no_mangle] pub extern "C"` で公開する
-2. `crate-type = ["cdylib"]` で `cargo build --release` する
-3. Julia で `dlopen` → `dlsym` → `ccall` する
+1. Export the Rust function with `#[no_mangle] pub extern "C"`
+2. Set `crate-type = ["cdylib"]` and run `cargo build --release`
+3. In Julia, go through `dlopen` → `dlsym` → `ccall`
 
 ```rust
 #[no_mangle]
@@ -66,17 +66,17 @@ pub extern "C" fn add(x: i64, y: i64) -> i64 { x + y }
 
 ```julia
 using Libdl
-const lib = dlopen("target/release/libcffi_add.dylib")  # Linux は .so
+const lib = dlopen("target/release/libcffi_add.dylib")  # .so on Linux
 add(x, y) = ccall(dlsym(lib, :add), Int64, (Int64, Int64), x, y)
 ```
 
-少々手間がかかる．
+This takes a fair amount of work.
 
 ---
 
-## RustCall.jl を使うことで
+## With RustCall.jl
 
-RustCall.jl を使うことで、README の Quick Start のように、`#[julia]` を付けた関数を、そのまま Julia から呼ぶことができる。
+As in the README Quick Start, a function marked `#[julia]` can be called from Julia as is.
 
 ```julia
 using RustCall
@@ -89,19 +89,19 @@ pub fn add(x: i32, y: i32) -> i32 { x + y }
 add(10, 20)  # 30
 ```
 
-ユーザは `ccall` を書かなくてもよくなる．
+Users no longer have to write `ccall`.
 
 ---
 
-# 動作原理
+# How it works
 
-動作原理の紹介
+An overview of the mechanism
 
 ---
 
-## `rust"""` の仕組み（概要）
+## How `rust"""` works (overview)
 
-`rust"..."` / `rust"""..."""` は `@rust_str` への非標準文字列リテラル
+`rust"..."` / `rust"""..."""` is a non-standard string literal for `@rust_str`.
 
 ```julia
 macro rust_str(code)
@@ -135,13 +135,13 @@ f = only(expanded.manifest["functions"])
 f["name"], f["symbol"], f["return_type"], [(a["name"], a["rust_type"]) for a in f["args"]]
 ```
 
-結果は次のようになる．
+The result looks like this.
 
 ```julia
 "add", "rustcall_add" "i32", ("a", "i32"), ("b", "i32")
 ```
 
-`expanded.source` は概ね次ようなコードを生成. 本当はもっと複雑
+`expanded.source` generates roughly the following code. The real output is more involved.
 
 ```rust
 fn add(a: i32, b: i32) -> i32 {a + b}
@@ -152,7 +152,7 @@ pub extern "C" fn rustcall_add(a: i32, b: i32) -> i32 {add(a, b)}
 
 ---
 
-## `syn` crate を使って Rust 構文解析
+## Parsing Rust with the `syn` crate
 
 ```rust
 use syn::{parse_str, ItemFn};
@@ -171,7 +171,7 @@ fn main() {
 }
 ```
 
-出力は次のようになる．
+The output looks like this.
 
 ```text
 name = add
@@ -180,7 +180,7 @@ args = 2
 
 ---
 
-## `quote` crate が Rust コード生成
+## Generating Rust code with the `quote` crate
 
 ```rust
 use syn::{parse_str, ItemFn};
@@ -203,24 +203,24 @@ fn main() {
 
 ---
 
-## 共有ライブラリへのコンパイル
+## Compiling to a shared library
 
-共有ライブラリを生成する．
+Build a shared library.
 
 ```bash
 rustc --crate-type=cdylib -C opt-level=2 -C panic=unwind lib.rs
 ```
 
 
-### Rust の環境構築
+### Setting up the Rust toolchain
 
-- RustToolChain.jl がコンパイルを担う
-  - Rust の環境がなければ自動でインストールをするパッケージ．
-  - 既に Rust の環境があればそれを使う．
+- RustToolChain.jl handles compilation
+  - If Rust is not installed, the package installs it automatically.
+  - If Rust is already installed, it uses that installation.
 
 ---
 
-## `add` 関数の生成
+## Generating the `add` function
 
 ```julia
 function add(a, b)
@@ -231,13 +231,13 @@ function add(a, b)
 end
 ```
 
-# 応用例
+# Applications
 
-応用例の紹介
+A look at the applications
 
 ---
 
-## 配列の取り扱い
+## Working with arrays
 
 ```julia
 using RustCall
@@ -260,9 +260,9 @@ v # [10.0, 20.0, 30.0]
 
 ---
 
-## Generics の対応
+## Generics support
 
-Generics の対応は experimental である．`rust"..."` の文法でのみ対応.
+Generics support is experimental. It works only with the `rust"..."` syntax.
 
 ```julia
 using RustCall
@@ -272,7 +272,7 @@ fn largest<T: PartialOrd + Copy>(a: T, b: T) -> T {
     if a > b { a } else { b }
 }
 """
-# `@rust` を先頭につける必要があります．
+# The call must be prefixed with `@rust`.
 # largest::<i32>
 println(@rust largest(Int32(3), Int32(7))) # 7
 # largest::<f64>
@@ -281,7 +281,7 @@ println(@rust largest(2.5, 1.5)) # 2.5
 
 ### Remark
 
-`@rust largest(3, 4.0)` はエラーになる．
+`@rust largest(3, 4.0)` is an error.
 
 > Conflicting types for parameter T in 'largest': Int64 vs Float64
 
@@ -289,7 +289,7 @@ println(@rust largest(2.5, 1.5)) # 2.5
 
 ## crates.io
 
-ブロック先頭の `// cargo-deps:` で依存を書くと、`rustc` ではなく Cargo でビルドする。初回はネットワークが要る。
+A `// cargo-deps:` line at the start of the block builds with Cargo instead of `rustc`. The first build needs a network connection.
 
 ```julia
 rust"""
@@ -302,15 +302,15 @@ fn roll_die() -> i32 {
 }
 """
 
-roll_die()   # 1 から 6
+roll_die()   # 1 through 6
 ```
 
 ---
 
-## `@rust_crate` の使い方
+## Using `@rust_crate`
 
 ```rust
-// handouts/rustcrate/deps/vec2_crate/src/lib.rs（抜粋）
+// Excerpt from handouts/rustcrate/deps/vec2_crate/src/lib.rs
 use rustcall_julia_macros::julia;
 #[julia]
 pub fn add(x: i64, y: i64) -> i64 { x + y }
@@ -331,13 +331,13 @@ using RustCall
 @rust_crate joinpath(@__DIR__, "..", "deps", "vec2_crate") submodule="Bindings"
 using .Bindings: add, Vec2, norm
 add(1, 2)
-v = Vec2(3.0, 4.0)   # Julia 側は Vec2d を包んだ Vec2{T}
+v = Vec2(3.0, 4.0)   # On the Julia side, Vec2{T} wraps Vec2d
 norm(v)              # 5.0
 ```
 
 ---
 
-## PyO3 をそのまま使う
+## Using PyO3 as is
 
 ```rust
 #[pyfunction]
@@ -368,15 +368,15 @@ norm(v) # 5.0
 
 ---
 
-# 実例
+# Case studies
 
 ---
 
 ## Tenferro.jl
 
-- [Tenferro.jl](https://github.com/AtelierArith/Tenferro.jl) — [tensor4all/tenferro-rs](https://github.com/tensor4all/tenferro-rs) の Julia インタフェース（実験的）
+- [Tenferro.jl](https://github.com/AtelierArith/Tenferro.jl) — an experimental Julia interface to [tensor4all/tenferro-rs](https://github.com/tensor4all/tenferro-rs)
 
-自動微分が可能
+Automatic differentiation is available.
 
 ```julia
 # src/Tenferro.jl
@@ -391,7 +391,7 @@ gradient(x -> sum(x * x), AutoTenferro(), x)  # ≈ [7.0 11.0; 9.0 13.0]
 
 ## DiffSol.jl
 
-- [DiffSol.jl](https://github.com/AtelierArith/DiffSol.jl) — [martinjrobins/diffsol](https://github.com/martinjrobins/diffsol) の Julia バインディング
+- [DiffSol.jl](https://github.com/AtelierArith/DiffSol.jl) — a Julia binding for [martinjrobins/diffsol](https://github.com/martinjrobins/diffsol)
 
 ```julia
 using DiffSol
@@ -401,20 +401,20 @@ k { 1.0 }
 u { 0.1 }
 F { r * u * (1.0 - u / k) }
 """)
-sol = solve(ode, [2.0], 0.4)   # パラメータ r = 2.0, t = 0.4 まで積分
+sol = solve(ode, [2.0], 0.4)   # Integrate to t = 0.4 with parameter r = 2.0
 sol.ys
 ```
 
 ---
 
-## まとめ
+## Summary
 
-- **cffi** で C ABI の制約を理解する
-- **RustCall** で同じ API を保守可能な形に
-- **crate / PyO3** ルートは既存資産への橋渡し
-- Julia と Rust — AI Agent 時代の科学技術計算の組み合わせ
+- Understand the constraints of the C ABI with **cffi**
+- Keep the same API maintainable with **RustCall**
+- The **crate / PyO3** routes bridge to existing code
+- Julia and Rust — a combination for scientific computing in the age of AI agents
 
-## ありがとうございました
+## Thank you
 
-質問・フィードバック歓迎
+Questions and feedback are welcome
 [RustCall.jl](https://github.com/atelierarith/RustCall.jl)
