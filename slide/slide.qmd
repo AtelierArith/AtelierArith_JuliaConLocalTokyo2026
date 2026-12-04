@@ -25,9 +25,12 @@ Link to this slide:
 ## About me
 
 - Name: Satoshi Terasaki
-- Researcher, and also working as a sole proprietor
+- Researcher, and also working as a freelance software engineer
+- JuliaCon2025 and JuliaCon2026 speaker
+  - `Let's read the Julia documentation in your preferred language`
+  - `Let's run Julia everywhere from mobile to web`
 - Lately working with Julia and Rust
-- Running a project on workflow automation with AI agents
+  - Running a project on workflow automation with AI agents
 
 ---
 
